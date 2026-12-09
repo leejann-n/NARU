@@ -13,6 +13,12 @@ docs/RULES.md 2장 · 11장 · 12장, docs/DECISIONS.md ADR-008 · 011 · 012를
 - **S-09** 미성년 보호 전수 점검: 추천 · 신청 · 채팅 · 평가 대기열 · 녹음 재생 · 리그 · 프로필 조회 · 커뮤니티에서 미성년 ↔ 성인이 만나는 경로가 0인지 확인하는 테스트 매트릭스 작성. `user_question` 미션(같은 그룹 한정) · A-09 둘러보기(실제 사용자 0명, 서버 쓰기 0) · 알림 payload(비공개 필드 0)도 매트릭스에 넣는다.
 - 개인정보 점검: 생년월일 · 성별 · 그룹이 타인 응답에 포함되는 RPC/뷰가 없는지 반환 타입 검사.
 
+## 이월 항목 (P02에서 넘어옴)
+- 중대 신고 증거 음성을 `evidence` 버킷으로 실제 복사(현재 `evidence_holds.audio_copy_path`는 원본 경로이고 삭제는 `naru:evidence_hold`로만 막음) — 서비스 권한 필요. `evidence_holds` 1년 파기 cron 포함.
+- `delete_my_account`(Edge Function `delete-account` 경유): Storage 음성 삭제 · 증거 사본 처리 · auth 사용자 삭제.
+- 신고자 남용 제한 M4: 허위 신고 확정 3회 → 신고 기능 30일 제한(`submit_report`에서 검사, `REPORTER_RESTRICT_DAYS`).
+- 평가 코멘트 · 신조어 신고 시 콘텐츠 숨김(현재 recording · message · answer만 숨김), 신고 snapshot에 answer · evaluation 포함.
+
 ## 테스트
 - Unit: 중대 신고 자동 조치, 상태 전이, 차단 4곳, 미성년 매트릭스, 삭제 후 잔여 0, AI 배지 누락 없음
 - E2E: (19) 중대 신고 → 제한 → 관리자 영구 정지 → 정지 화면 → 같은 이메일 재가입 불가 (20) 미성년 계정에 성인 추천 · 녹음 · 리그 항목 0

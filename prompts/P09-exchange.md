@@ -16,6 +16,9 @@ docs/screens/p10-friends.png, p11-chat-ai-community.png, p12-my-tokens.png(오�
   - 키가 없으면(EXT-04) `AiProvider` mock(캐릭터별 대본)으로 진행, UI는 동일.
 - **X-08** 커뮤니티: 평가할 녹음(빨간 개수, 같은 그룹 · 같은 언어만) · 답변이 필요한 상황(더 보기) · 요즘 현지인은.
 
+## 이월 항목 (P02에서 넘어옴)
+- 미성년 연락처 차단 정식화: 현재 `send_message`의 임시 정규식(링크 · `@` · 긴 숫자열)을 `tests/cases/chat-safety.json` 전체(한글 숫자 공일공…, 한자 숫자 〇一二三…, 전각, 메신저 ID, 국제번호)를 SQL 함수로 구현해 TS `chatSafetyDecision`과 결과 일치시킨다. SQL 케이스표 테스트에 chat-safety 추가.
+
 ## 테스트
 - Unit: 후보 필터(언어 짝 · 그룹 · 차단 · 기존 친구), 이유에 금지 필드 없음, 10/11, 3/4 비용, 비친구 메시지 거부, 연락처 감지 그룹별 처리, AI 응답이 항상 ai_generated, 캐시 번역은 AI 사용량 불변, `user_question` 그룹 제한
 - E2E: (14) 추천 10 → 11 가림 → 토큰으로 더 보기 (15) 신청 → 수락 → 매칭 → 채팅, 수락 전 불가 (16) 연락처 전송 경고/차단 (17) AI 캐릭터 · AI 교정 배지

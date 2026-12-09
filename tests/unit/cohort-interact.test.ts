@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ADULT_AGE } from '../../src/core/constants';
 import { becameAdult, cohortOf, isBelowMinSignupAge } from '../../src/core/cohort';
 import { canInteract, isActionBlockedByStatus } from '../../src/core/interact';
 import type { AccountStatus, Cohort } from '../../src/core/types';
@@ -12,22 +13,27 @@ test('A-02 만 14세 생일 전날은 가입 불가, 당일은 가능', () => {
   assert.equal(isBelowMinSignupAge('2012-12-10', at('2026-12-10T00:00:00')), false);
 });
 
-test('A-08 KR은 만 19세 생일에 성인, 전날은 미성년', () => {
-  assert.equal(cohortOf('2007-12-10', 'KR', at('2026-12-09T12:00:00')), 'minor');
-  assert.equal(cohortOf('2007-12-10', 'KR', at('2026-12-10T00:00:00')), 'adult');
+type CohortCase = { name: string; birth: string; today: string; expected: Cohort };
+for (const c of (JSON.parse(readFileSync(new URL('../cases/cohort.json', import.meta.url), 'utf8')) as { cases: CohortCase[] }).cases) {
+  test(`A-08 cohortOf: ${c.name}`, () => {
+    assert.equal(cohortOf(c.birth, at(`${c.today}T12:00:00`)), c.expected);
+  });
+}
+
+test('A-08 성인 기준은 국적과 무관하게 만 19세 하나 — 일본 국적 만 18세 → minor (ADR-018)', () => {
+  assert.equal(ADULT_AGE, 19);
+  assert.equal(cohortOf('2008-12-10', at('2026-12-10T00:00:00')), 'minor');
 });
 
-test('A-08 JP는 만 18세 생일에 성인 (같은 생일이라도 KR과 다름)', () => {
-  assert.equal(cohortOf('2008-12-10', 'JP', at('2026-12-09T12:00:00')), 'minor');
-  assert.equal(cohortOf('2008-12-10', 'JP', at('2026-12-10T00:00:00')), 'adult');
-  assert.equal(cohortOf('2008-12-10', 'KR', at('2026-12-10T00:00:00')), 'minor');
+test('A-08 국적을 바꿔도 그룹이 안 바뀐다: cohortOf는 국적을 입력으로 받지 않는다', () => {
+  assert.equal(cohortOf.length, 2); // (birthDate, now) 뿐
 });
 
 test('A-08 성인 전환 감지: 어제 미성년 → 오늘 성인일 때만 true', () => {
   const b = '2007-12-10';
-  assert.equal(becameAdult(b, 'KR', at('2026-12-09T12:00:00'), at('2026-12-10T00:00:01')), true);
-  assert.equal(becameAdult(b, 'KR', at('2026-12-10T01:00:00'), at('2026-12-11T01:00:00')), false);
-  assert.equal(becameAdult(b, 'KR', at('2026-12-08T12:00:00'), at('2026-12-09T12:00:00')), false);
+  assert.equal(becameAdult(b, at('2026-12-09T12:00:00'), at('2026-12-10T00:00:01')), true);
+  assert.equal(becameAdult(b, at('2026-12-10T01:00:00'), at('2026-12-11T01:00:00')), false);
+  assert.equal(becameAdult(b, at('2026-12-08T12:00:00'), at('2026-12-09T12:00:00')), false);
 });
 
 type Case = { name: string; a: { id: string; cohort: Cohort; status: AccountStatus }; b: { id: string; cohort: Cohort; status: AccountStatus }; blocks: [string, string][]; expected: boolean };

@@ -1,0 +1,13 @@
+{
+  "description": "그룹(cohort) 판정: 국적과 관계없이 만 19세부터 성인(ADR-018). today는 KST 날짜. TS cohortOf와 SQL naru_cohort_of가 같은 표를 읽는다.",
+  "cases": [
+    { "name": "만 19세 생일 전날은 미성년", "birth": "2007-12-10", "today": "2026-12-09", "expected": "minor" },
+    { "name": "만 19세 생일 당일은 성인", "birth": "2007-12-10", "today": "2026-12-10", "expected": "adult" },
+    { "name": "만 18세 생일 당일도 미성년 (일본 기준 18세가 아님)", "birth": "2008-12-10", "today": "2026-12-10", "expected": "minor" },
+    { "name": "만 18세 하루 전도 미성년", "birth": "2008-12-10", "today": "2026-12-09", "expected": "minor" },
+    { "name": "만 14세는 미성년", "birth": "2012-12-10", "today": "2026-12-10", "expected": "minor" },
+    { "name": "30대는 성인", "birth": "1995-05-05", "today": "2026-12-09", "expected": "adult" },
+    { "name": "윤년 생일(2/29) 만 19세: 2/28은 미성년", "birth": "2008-02-29", "today": "2027-02-28", "expected": "minor" },
+    { "name": "윤년 생일(2/29) 만 19세: 3/1은 성인", "birth": "2008-02-29", "today": "2027-03-01", "expected": "adult" }
+  ]
+}

@@ -12,6 +12,9 @@ docs/screens/p01-cover-home.png, p09-home-league.png(왼쪽 둘), p13(일본어 
 - **H-03 인앱 알림**: 알림 아이콘 → `app/notifications` 목록 화면(종류 7종 아이콘 + 한 줄 문구 + 시간, 안 읽음 점, 열면 읽음 처리, 스켈레톤 · 빈 상태 "새 알림이 없어요" · 오류 상태). `list_notifications` · `mark_notifications_read` RPC, 본인 것만. kind: `evaluation_received` · `thanked` · `helpful` · `friend_request` · `friend_accepted` · `moderation_notice` · `appeal_result`. **푸시 알림은 만들지 않는다.** 알림을 만드는 쪽은 각 RPC가 `naru_notify`로 처리(P06 · P09 · P11).
 - 당겨서 새로고침, 스켈레톤, 오류 상태.
 
+## 이월 항목 (P02에서 넘어옴)
+- 7일 연속 보상 지급(H-02 · R1): 연속 일수가 7의 배수가 되는 날 토큰 +10 · XP +30, target_id `streak7:<연속 시작 KST 날짜>:<n>`. `submit_recording`(daily · mission) · `submit_mission_answer(learner)` 완료 시점에서 `grant_reward` 호출. 7 · 13 · 14일째 · 연속 끊김 뒤 재지급 Integration 테스트와 `STREAK_REWARD_INTERVAL_DAYS` 상수의 SQL 노출(`naru_const_*`).
+
 ## 테스트
 - E2E (7): 홈 → 달력 7칸 · 할 일 2개 → (seed로) 1개 완료 → 불꽃 → 2개 완료 → 2/2 (이 흐름 안에서 H-03: seed 알림 1개 → 아이콘 점 → 목록 → 읽음 처리 → 점 사라짐)
 - Unit: 안 읽은 수 · 점 표시, 본인 알림만 조회, payload에 비공개 필드 없음

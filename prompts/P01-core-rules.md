@@ -25,7 +25,7 @@ docs/RULES.md(전체), docs/DECISIONS.md를 읽어. **UI · DB 없이 순수 Typ
    - `demo.ts` — 둘러보기(A-09) 세션: 쓰기 동작 판정 → 가입 유도(C8)
 3. `tests/cases/*.json` — interact · reward · limits · league · moderation 케이스표 (P2에서 SQL도 같은 표 사용).
 4. Unit 테스트 **누적 75개 이상**(이후 누적 목표: P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90). 이름에 기능 ID. 경계값 필수:
-   - 만 14세 생일 전날/당일, KR 만 19세 / JP 만 18세 경계, 미성년 ↔ 성인 canInteract false
+   - 만 14세 생일 전날/당일, 만 19세 경계(국적 무관, ADR-018), 미성년 ↔ 성인 canInteract false
    - 10번째/11번째 카드, 3번째/4번째 신청, 상한 48에서 +5 → +2만, 잔액 4에서 −5
    - 일 23:59:59 vs 월 00:00 KST, 동점 3명, 데모만 있는 국가
    - 중대 신고 1명 → restricted, 2명 → suspended, 같은 신고자 2번은 1명으로

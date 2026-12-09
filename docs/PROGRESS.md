@@ -13,7 +13,7 @@
 |---|---|---|---|
 | P0 | 환경 세팅 · 완료 명령 5개 골격 | prompts/P00 | ☑ |
 | P1 | 핵심 규칙 (`src/core`) + Unit | prompts/P01 | ☑ |
-| P2 | DB · RLS · RPC + Integration | prompts/P02 | ☐ |
+| P2 | DB · RLS · RPC + Integration | prompts/P02 | ☑ |
 | P3 | 디자인 시스템 · 내비게이션 · i18n · 테마 | prompts/P03 | ☐ |
 | P4 | 로그인 · 동의 · 가입 · 설정 · 둘러보기 (A-01~09) | prompts/P04 | ☐ |
 | P5 | 홈 · 알림 (H-01~03) | prompts/P05 | ☐ |
@@ -26,8 +26,8 @@
 | P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☐ |
 
 ## 테스트 개수
-- Unit: 179 / 90 (P01 목표 ≥75 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
-- Integration: 0 / 4
+- Unit: 188 / 90 (P01 목표 ≥75 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
+- Integration: 121 / 4 (핵심 4개 R-03 · R-05 · S-09 · S-06 + 거부 매트릭스 · SQL 케이스표 · 불변식)
 - E2E: 1 / 20
 
 ## 기능 (62 = 기획서 51 + 추가 11)
@@ -41,6 +41,14 @@ G-01 ☐ G-02 ☐ G-03 ☐ G-04 ☐ G-05 ☐ G-06 ☐ G-07 ☐ G-08 ☐
 S-01 ☐ S-02 ☐ S-03 ☐ S-04 ☐ S-05 ☐ ★S-06 ☐ ★S-07 ☐ ★S-08 ☐ ★S-09 ☐
 Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 
+## 이월 항목 (P02 → 각 단계, 자세한 내용은 prompts/P##의 "이월 항목")
+- P04: 설정 변경 RPC 신규 / 재가입 차단 확장
+- P05: 7일 연속 보상 지급
+- P06: 녹음 삭제를 Edge Function `delete-recording`으로 이동 / `recordings` 버킷 업로드 정책에 "활성 계정 AND 유효한 음성 동의" 판정 추가 / 오늘의 한 문장 녹음 XP를 하루 1회로 제한할지
+- P09: 미성년 연락처 차단 정식화
+- P10: SQL `naru_rebuild_leagues`에 친구 묶음 반영
+- P11: 중대 신고 증거 음성을 `evidence` 버킷으로 실제 복사 / `delete_my_account` / 신고자 남용 제한 M4 / 평가 코멘트 · 신조어 신고 시 콘텐츠 숨김
+
 ## 작업 로그
 <!-- 형식: YYYY-MM-DD · 단계 · 한 일 · 남은 일 · 막힌 것 -->
 2026-12-09 · 준비 · 문서 읽기 · 화면 PNG 9장 · 문서 점검 15건 반영(ADR-014, 기능 62개로 변경) · 남은 일: Docker(WSL2) · Supabase CLI 설치, git user 설정 · 막힌 것: 없음
@@ -48,3 +56,5 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 2026-12-09 · P1 · src/core 모듈 20개 + constants/types · tests/cases 6개(interact · reward · limits · league · moderation · contrast) · Unit 135 통과 · rules/safety 리뷰 반영(ADR-016) · 남은 일: 서버 SQL이 같은 케이스표를 읽게(P2), NaN·존재하지 않는 날짜 검증은 RPC에서 · 막힌 것: 없음
 2026-12-09 · P1 보완 · 연락처 감지(숫자 9자리 이상 · 한글 숫자 · line 오탐 축소) · 리그 편성(친구 묶음 union-find · 분할 · 차단 분리) · tests/cases chat-safety.json 추가, league.json 갱신 · Unit 179 · 남은 일: 없음 · 막힌 것: 없음
 2026-12-09 · 재부팅 전 저장 · 진행 중 작업 없음, 작업 트리 깨끗(P0 · P1 · P1 보완 커밋 완료) · 남은 일: P2(DB · RLS · RPC + Integration) 시작 — 먼저 Docker(WSL2) · Supabase CLI 설치 확인 후 `supabase start`, 서버 SQL이 tests/cases/*.json을 읽게 하기, NaN · 존재하지 않는 날짜 검증은 RPC에서 · 막힌 것: 없음
+2026-12-09 · P2 · 테스트 먼저(103개 중 102 실패 확인) → 마이그레이션 0001~0008 · seed.sql · RLS 전 테이블 36개 · RPC 30개 + 내부 함수 · Storage · pg_cron 4개 · src/lib/supabase.ts + database.types.ts · Integration 111(리뷰 반영 9개 포함) · 완료 명령 5개 통과(Unit 180) · rules/safety 리뷰 반영 · ADR-017 · 남은 일: 문서의 `delete_my_account` · 설정 변경 RPC(P4), 7일 연속 보상(P5/P6), 리그 친구 묶음 SQL(P10), 전체 연락처 감지 SQL(P9), 신고자 남용 M4(P11) · 막힌 것: 없음
+2026-12-09 · P2 후속 · 성인 기준 국적 무관 만 19세로 통일(ADR-018, cohort.json 케이스표 TS · SQL 공유) · 알려진 한계를 P04 · P05 · P06 · P09 · P10 · P11 prompts의 "이월 항목"으로 이월 · 남은 일: 없음 · 막힌 것: 없음

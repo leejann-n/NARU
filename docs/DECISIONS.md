@@ -36,7 +36,7 @@
 ## ADR-008 미성년 · 성인 그룹 완전 분리
 - 상태: 채택
 - 문제: 비목표 "미성년자와 성인의 1:1 연결"을 막아야 한다.
-- 결정: 서버가 계산한 그룹(KR 만 19세, JP 만 18세 기준)이 다르면 추천 · 신청 · 채팅 · 음성 평가 · 리그 목록 · 프로필 열람 모두 불가. 판정은 `canInteract` / `naru_can_interact` 하나. 1:1이 아닌 콘텐츠(미션 답변 · 신조어 · 국가 합계)만 그룹을 넘는다. 미성년 채팅은 링크 · 연락처 차단.
+- 결정: 서버가 계산한 그룹(국적과 관계없이 만 19세 기준 — ADR-018)이 다르면 추천 · 신청 · 채팅 · 음성 평가 · 리그 목록 · 프로필 열람 모두 불가. 판정은 `canInteract` / `naru_can_interact` 하나. 1:1이 아닌 콘텐츠(미션 답변 · 신조어 · 국가 합계)만 그룹을 넘는다. 미성년 채팅은 링크 · 연락처 차단.
 - 대안과 버린 이유: 미성년 녹음을 성인이 평가 → 평가 코멘트가 1:1 접촉 통로가 될 수 있음.
 - 확인: Unit · Integration · E2E (S-09)
 
@@ -108,6 +108,29 @@
   13. **(보완, 4번 대체) 리그 편성**: 같은 그룹 안에서 친구 간선(차단 제외)을 union-find로 묶음 → 묶음은 한 리그에 함께, 정원(30) 초과 · 차단 쌍이 낀 묶음은 친구 수가 많은 사람(허브)부터 따라가며 덩어리로 분할 → 큰 묶음부터 리그를 열고 남는 자리는 지난주 XP 평균이 비슷한 묶음(1인 포함)으로 채움. 차단 관계는 같은 리그에 넣지 않는다. 표: `tests/cases/league.json`의 `buildLeagues`.
 - 대안과 버린 이유: RP 하한 0 → 신고 삭제 확정 패널티가 가벼운 사용자에게 무효가 됨.
 - 확인: Unit (tests/unit, tests/cases)
+
+## ADR-017 P2 DB · RLS · RPC 구현 결정
+- 날짜: 2026-12-09 · 상태: 채택
+- 결정:
+  1. **테스트 먼저**: 거부 케이스(RLS · RPC)를 먼저 쓰고 103개 중 102개 실패(스키마 없음)를 확인한 뒤 구현. 최종 103/103. Integration은 파일 병렬 실행 시 서로의 계정이 섞이므로 `--test-concurrency=1`.
+  2. **기본 권한 뒤집기**: 새 테이블 · 함수는 anon/authenticated/PUBLIC에 아무 권한도 없다(0001). PostgreSQL 기본 PUBLIC EXECUTE는 스키마 한정 revoke로 안 지워져 전역(`for role postgres`)으로도 끄고, 0008에서 한 번 더 잠근다. 앱 역할은 테이블 SELECT(정책 있는 것만, 일부는 열 단위)와 명시한 RPC EXECUTE만 가진다. INSERT/UPDATE/DELETE 권한은 어떤 테이블에도 없다.
+  3. **`naru_assert_active(mode)`**: `'active'`(기본) · `'new'`(프로필 만들기 전: `complete_profile`) · `'any'`(정지 · 영구 정지도 허용: 이의 제기 · 내 데이터 · 알림 · 내 녹음 삭제). 모든 쓰기 RPC 첫 문장. 정지 종료 시각이 지났으면 자동 해제.
+  4. **`naru_can_interact(a, b)`**는 앱 역할이 자기 자신이 낀 쌍만 물을 수 있다(남의 그룹을 캐내는 통로 차단). `naru_cohort`는 내부 전용. 본인 그룹은 `naru_my_cohort()`.
+  5. **가입 동의는 `complete_profile`의 `p_consents`로 한 트랜잭션에** 기록한다(프로필이 생기기 전에는 `consents`에 FK가 걸려 `record_consent`를 쓸 수 없음). `record_consent`는 가입 후(음성 동의 등) 용도.
+  6. **`profiles`는 열 단위 SELECT**(status · is_demo · 설정 열 제외), 본인 전체 행은 `my_profile()` RPC. `mission_answers`는 `author_id` 열을 뺀다(C5: 작성자 프로필은 눌리지 않음).
+  7. **오류 코드** `naru:<코드>`로 통일(`src/lib/supabase.ts`의 `naruErrorCode`). 순서: assert_active → restricted → cannot_interact → 도메인 검사.
+  8. **`submit_report`는 `naru_can_interact`를 쓰지 않는다**(미성년이 성인을 신고할 수 있어야 함). 중대 신고 처리는 내부 `naru_apply_report_actions(target, now)` — 같은 신고자 중복은 1명, 숨김 · 자동 차단 · `evidence_holds`(FK 없음: 신고 · 사용자가 지워져도 사본 유지, 1년 보관).
+  9. **Storage**: Supabase가 `storage.objects` 직접 삭제를 막아 `delete_recording`은 DB 행(평가 cascade)을 지우고 경로를 돌려준다 → 클라이언트가 Storage API로 파일 삭제(`recordings_delete_own`). 탈퇴 시 잔여 파일은 `delete-account` Edge Function(P11). 재생은 `naru_can_play_recording`(RPC와 Storage 정책이 같은 판정).
+  10. **`submit_mission_answer(p_source)`**: `native`(모국어 미션에 원어민 답변, 토큰 3 · XP 10) / `learner`(배우는 언어 미션 직접 쓰기 = 미션 완료, XP 10, 이벤트 `mission_completed`). 학습자 글은 공개 답변으로 저장하지 않는다.
+  11. **`react_answer`**: 보상은 항상 지급하되, 보낸 사람 닉네임이 담긴 알림은 `naru_can_interact`가 참일 때만 보낸다(C5: 그룹이 다른 답변 콘텐츠로 서로를 알게 되지 않도록).
+  12. **리그 재편성(SQL)**은 같은 그룹 · 지난주 XP 순으로 30명씩 자른다(데모 · 정지 계정 제외). 친구 먼저 넣기(union-find)는 TS `buildLeagues`에만 있고 SQL 이식은 P10(G-03)에서 한다. 그 전까지 실제 월요일 배치는 친구 묶음을 보장하지 않는다(알려진 한계).
+  13. **임시 안전 검사**: `send_message`는 미성년에게 링크 · `@` · 긴 숫자열만 막는다. 전체 연락처 감지(chat-safety 케이스표를 SQL로)는 P9(X-09)에서 완성. 케이스표 중 `chat-safety` · `contrast`는 TS 전용이라 SQL 케이스 테스트에서 뺐다(interact · reward · limits · league · moderation은 SQL로도 실행).
+  14. **미구현(후속 단계)**: `delete_my_account`(Edge Function 경유, P4 S-04) · 설정 변경 RPC(P4) · 7일 연속 보상 지급 RPC(P5/P6 H-02) · 신고자 남용 제한 M4(P11) · AI 호출 상한 테이블 갱신(P9). 필요한 열 · 상수는 이미 있다.
+  15. **시드**: 데모 24명(성인 한 8 · 일 8, 미성년 한 4 · 일 4, 비밀번호 없음) + 로컬 관리자 `naru_staff`(is_demo=false). 오늘의 한 문장은 10문장을 순환해 30일, 미션 30(카테고리 10 × 3, 성인 지향 3), 신조어 12, AI 캐릭터 4(미성년 변형 2), 약관 초안 v1(ko · ja). 음성 파일 없음.
+  16. **리뷰 반영(고침)**: 증거 걸린 녹음은 본인 삭제 불가(`naru:evidence_hold`) · 동의 철회는 정지 계정도 가능 · 동의 버전은 `legal_documents`에 있는 것만 · 답변 감사 보상은 보낸 사람·작성자별 1회(그룹이 다르면 target_id를 해시해 UUID 비노출) · 성인 지향 미션 답변에 미성년 반응 불가 · overall 순위에서 데모 제외 · `admin_decide`는 열린 신고만, 기각해도 관리자 정지·다른 중대 신고는 유지 · 평가·답변 신고 조치 시 RP −10(`report_confirmed`) · 친구 신청은 프로필 행 잠금 후 횟수 계산(동시 요청 경합 제거).
+  17. **리뷰 반영(후속 단계로 미룸 · 알려진 한계)**: (a) 중대 신고 음성 사본을 `evidence` 버킷에 실제로 복사하는 일은 Edge Function 필요 → P11, 그 전까지 삭제 차단으로 보존 (b) Storage 업로드 정책이 음성 동의 · 계정 상태를 보지 않음(고아 파일만 생기고 행은 RPC가 거부) → P11 (c) 재가입 차단은 이메일 해시 하나뿐 · 이메일 없는 계정 · 소금(HMAC) · OAuth subject 추가 → P4/P11 (d) ~~국적 선택으로 성인 기준을 고를 수 있음~~ → ADR-018로 해결(성인 기준 만 19세 통일). 가입 후 국적 변경 차단은 P4 설정 RPC에서 (e) 평가 코멘트 · 신조어 신고 시 콘텐츠 숨김 열 없음 → P11 (f) 일부 숫자(RP 2 · 1, 글자 수 한도, 정지 7 · 30일, 데모 값)가 SQL에 직접 적힘 → `naru_const_*`로 옮기는 정리는 P12 (g) 오늘의 한 문장 녹음 XP 하루 1회 제한 여부는 P6에서 결정 (h) `evidence_holds` 1년 파기 cron · 7일 연속 보상 · 평가 XP 20건 초과 시 토큰까지 막히는 점(RULES는 XP만 제한)은 P5/P6/P12에서 정리.
+- 대안과 버린 이유: 테이블 직접 쓰기 + RLS 정책 → 규칙이 정책 · 클라이언트에 흩어짐 / 열 단위 대신 뷰 → 뷰는 RLS를 우회해 그룹 분리를 따로 구현해야 함.
+- 확인: Integration 103(`tests/integration`) · `supabase db reset` · 쿼리 증거(RLS off 0, 내부 함수 EXECUTE 없음, anon 실행 가능 함수 = `demo_browse` 하나)
 
 ---
 ## 템플릿

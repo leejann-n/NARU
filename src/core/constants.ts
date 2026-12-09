@@ -9,7 +9,8 @@ export const COUNTRIES = ['KR', 'JP'] as const;
 export const LANGUAGES = ['ko', 'ja'] as const;
 export const COHORTS = ['minor', 'adult'] as const;
 export const MIN_SIGNUP_AGE = 14;
-export const ADULT_AGE: Record<(typeof COUNTRIES)[number], number> = { KR: 19, JP: 18 };
+/** 성인 기준: 국적과 관계없이 만 19세 (ADR-018 — 국적 선택으로 성인 그룹에 들어가는 우회 차단) */
+export const ADULT_AGE = 19;
 export const AGE_BANDS = ['teens', '20s', '30s', '40plus'] as const;
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 12;

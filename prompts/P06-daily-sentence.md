@@ -12,6 +12,11 @@ docs/screens/p07-daily-sentence.png, RULES.md 3장(동의) · 6장(평가)을 �
 - 재생은 `get_audio_url` 서명 URL로만.
 - 알림(H-03, `naru_notify`): 녹음자에게 `evaluation_received` "평가가 도착했어요", 평가자에게 `thanked` "○○님이 고마워해요" · `helpful`. `submit_evaluation`은 이벤트 `evaluation_submitted`(평가자) · `evaluation_received`(녹음자)도 기록. 평가 보상은 `grant_reward`, target_id=recording_id.
 
+## 이월 항목 (P02에서 넘어옴)
+- 녹음 삭제를 Edge Function `delete-recording`으로 이동: 서비스 권한으로 Storage 파일까지 지우고 DB 행 삭제와 함께 처리(현재 `delete_recording` RPC는 DB 행만 지우고 경로를 돌려줌 — Supabase가 SQL에서 storage.objects 삭제를 막기 때문). 증거 보존(`naru:evidence_hold`) 규칙은 유지. Edge Function은 3개 제한(DATA_MODEL)에 이 함수를 추가하고 ADR로 남긴다.
+- `recordings` 버킷 업로드 정책에 "활성 계정 AND 유효한 음성 동의" 판정 추가(정지 · 철회 계정의 고아 파일 방지). 판정 함수는 하나로 만들고 `submit_recording`과 공유.
+- 오늘의 한 문장 녹음 XP를 하루 1회로 제한할지(리그 XP 무제한 누적 방지)와 `source_id`가 오늘 문장인지 검증 — ADR로 결정.
+
 ## 테스트
 - Unit: 음성 동의 없으면 녹음 불가, 공개 범위 없이 제출 불가, 다른 언어 · 본인 · 차단 · 다른 그룹 평가 불가, 녹음당 3명, 평균, 이벤트 · 알림 기록. **Unit 누적 ≥ 88.**
 - E2E: (8) 첫 녹음 → 음성 동의 → 녹음 → 공개 범위 → 요청 (9) 다른 데모 계정으로 평가 → 결과 · 도움이 됐어요 (10) 음성 삭제
