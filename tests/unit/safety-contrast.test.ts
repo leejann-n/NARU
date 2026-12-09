@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { detectContact, chatSafetyDecision } from '../../src/core/chatSafety';
 import { decideAutoAction, reportSeverity, transitionStatus, reporterRestriction, adminDecisionStatus } from '../../src/core/moderation';
-import { blend, contrastRatio, leagueGradientCheck, meetsNonText, meetsText } from '../../src/core/contrast';
 import type { AccountStatus } from '../../src/core/types';
 
 type ChatTable = { catch: { text: string; kinds: string[]; note?: string }[]; clean: string[] };
@@ -70,45 +69,4 @@ test('S-07 관리자 결정의 효과: 7일/30일 정지, 영구 정지, 기각'
 test('S-01 허위 신고 확정 3회면 신고 기능 30일 제한 (M4)', () => {
   assert.equal(reporterRestriction(2), null);
   assert.deepEqual(reporterRestriction(3), { days: 30 });
-});
-
-// ── 대비 (Q-01) ──
-type Palette = Record<string, string>;
-const colors = JSON.parse(readFileSync(new URL('../cases/contrast.json', import.meta.url), 'utf8')) as { light: Palette; dark: Palette; shared: Palette };
-const { light, dark, shared } = colors;
-
-test('Q-01 대비 계산: 검정/흰색 21:1, 같은 색 1:1', () => {
-  assert.equal(Math.round(contrastRatio(shared.black!, shared.white!)), 21);
-  assert.equal(contrastRatio(shared.leagueFrom!, shared.leagueFrom!), 1);
-});
-
-test('Q-01 라이트 · 다크 글자 토큰은 paper · surface 위에서 4.5:1 이상', () => {
-  for (const p of [light, dark]) {
-    for (const bg of [p.paper!, p.surface!]) {
-      for (const t of ['ink', 'inkMuted', 'successText', 'dangerText']) assert.equal(meetsText(p[t]!, bg), true, `${t} on ${bg}`);
-    }
-  }
-});
-
-test('Q-01 글자 아닌 요소(success · danger · flame · token)는 paper · surface · line 위에서 3:1 이상', () => {
-  for (const p of [light, dark]) {
-    for (const bg of [p.paper!, p.surface!, p.line!]) {
-      for (const t of ['success', 'danger', 'flame', 'token']) assert.equal(meetsNonText(p[t]!, bg), true, `${t} on ${bg}`);
-    }
-  }
-});
-
-test('Q-01 accept 버튼 위 흰 아이콘은 3:1 이상 (3.27:1)', () => {
-  assert.equal(meetsNonText(shared.white!, shared.accept!), true);
-});
-
-test('Q-01 리그 그라데이션 양 끝: 흰 큰 글자는 3:1, 작은 글자는 leaguePill(어두운 24%) 위에서 4.5:1', () => {
-  const r = leagueGradientCheck(shared.leagueFrom!, shared.leagueTo!, shared.white!, shared.leaguePillBase!);
-  assert.equal(r.largeTextOk, true, JSON.stringify(r));
-  assert.equal(r.smallTextOnPillOk, true, JSON.stringify(r));
-  assert.equal(blend(shared.black!, shared.white!, 0.5), shared.halfGray);
-});
-
-test('Q-01 대비가 모자라면 실패로 판정한다 (연한 회색 글자)', () => {
-  assert.equal(meetsText(shared.lightGray!, shared.white!), false);
 });

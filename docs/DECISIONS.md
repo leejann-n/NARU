@@ -133,6 +133,11 @@
 - 확인: Integration 103(`tests/integration`) · `supabase db reset` · 쿼리 증거(RLS off 0, 내부 함수 EXECUTE 없음, anon 실행 가능 함수 = `demo_browse` 하나)
 
 ---
+## ADR-019 P3 디자인 시스템 구현 결정
+- 날짜: 2026-12-09 · 상태: 채택
+- 결정: (1) `lineStrong` 토큰 추가 — 다크에서 `line`이 paper와 거의 구분되지 않아 버튼 · 칩 · 세그먼트 · 스켈레톤이 평평해 보임(design-reviewer). 카드는 `line` 유지. (2) `surfaceSunken`은 line을 **surface** 위에 50%(paper 위는 successText 4.5:1 미달). (3) 다크 `inkMuted #A8A49C` 확정. (4) AI 텍스트는 불투명 객체 `AiText`(`asAi`)로만 다루고 `<AiContent>`만 그린다 — `<Text>` children에 넣으면 타입 오류(테스트로 고정). (5) 글꼴은 Pretendard · Pretendard JP TTF 4굵기씩 번들, 한국어 앱의 일본어 문장용으로 둘 다 로드(현재 언어 먼저). 용량이 커서(약 32MB) 서브셋은 P12. (6) 언어 변경 시 Provider 트리를 내리지 않는다(내비게이션 상태 초기화 방지). (7) 데모 배지는 `token` 대신 `inkMuted`(토큰 동전 색과 의미 겹침 방지). (8) 저장은 웹 localStorage · 앱 SecureStore(`src/lib/storage.ts`). (9) 리액트 컴파일러 린트 때문에 shared value는 `.set()`으로 쓴다. (10) 린트: UI 문자열(한글 · 가나 · 한자) JSX 하드코딩 금지, `app/dev`는 GradientHeader 예외, 토큰 검증 테스트는 hex 예외. (11) E2E 워커 1개(폰트 로딩 경합으로 병렬 시 간헐 실패).
+- 확인: Unit(tokens-contrast · ui-i18n · ai-render-types) · E2E(ui-catalog)
+
 ## 템플릿
 ```
 ## ADR-0NN 제목

@@ -1,6 +1,0 @@
-{
-  "description": "DESIGN.md 색 값의 대비 검사용 사본. P3에서 src/ui/tokens.ts가 생기면 이 표 대신 tokens를 직접 읽는다. 이 JSON은 린트의 hex 금지 대상이 아니다.",
-  "light": { "paper": "#F7F4ED", "surface": "#FCFBF8", "line": "#E6E2D8", "ink": "#1C1C1C", "inkMuted": "#5F5F5F", "successText": "#1A7A4F", "dangerText": "#B83232", "success": "#269264", "danger": "#D64545", "flame": "#DE540F", "token": "#9A7C1E" },
-  "dark": { "paper": "#141414", "surface": "#1C1C1C", "line": "#2C2B28", "ink": "#F7F4ED", "inkMuted": "#A8A49C", "successText": "#3DBA85", "dangerText": "#E86A6A", "success": "#2BA471", "danger": "#D64545", "flame": "#F2783A", "token": "#C9A227" },
-  "shared": { "white": "#FFFFFF", "black": "#000000", "halfGray": "#808080", "lightGray": "#AAAAAA", "accept": "#E8664A", "leagueFrom": "#494FDF", "leagueTo": "#C44AC0", "leaguePillBase": "#1C1C1C" }
-}

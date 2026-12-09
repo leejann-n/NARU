@@ -1,16 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
 
+// 로그인 · 가입 흐름은 P4에서 연결한다. 그 전까지는 탭으로 보낸다.
 export default function Index() {
-  return (
-    <View style={styles.root}>
-      <Text accessibilityRole="header" style={styles.title}>
-        NARU
-      </Text>
-    </View>
-  );
+  return <Redirect href="/(tabs)" />;
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 32, fontWeight: '700' },
-});

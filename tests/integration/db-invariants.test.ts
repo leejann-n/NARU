@@ -110,9 +110,8 @@ test('nickname 대소문자 무시 중복 불가 (C10)', async () => {
 });
 
 // ── ADR-018: 성인 기준은 국적과 무관하게 만 19세 ─────────────
-import { readFileSync as readCases } from 'node:fs';
 type CohortCase = { name: string; birth: string; today: string; expected: string };
-for (const c of (JSON.parse(readCases(new URL('../cases/cohort.json', import.meta.url), 'utf8')) as { cases: CohortCase[] }).cases) {
+for (const c of (JSON.parse(readFileSync(new URL('../cases/cohort.json', import.meta.url), 'utf8')) as { cases: CohortCase[] }).cases) {
   test(`SQL cohort.json: ${c.name}`, async () => {
     const r = await admin((cl) => cl.query(`select public.naru_cohort_of($1::date, $2::date) as v`, [c.birth, c.today]));
     assert.equal(r.rows[0].v, c.expected);

@@ -14,7 +14,7 @@
 | P0 | 환경 세팅 · 완료 명령 5개 골격 | prompts/P00 | ☑ |
 | P1 | 핵심 규칙 (`src/core`) + Unit | prompts/P01 | ☑ |
 | P2 | DB · RLS · RPC + Integration | prompts/P02 | ☑ |
-| P3 | 디자인 시스템 · 내비게이션 · i18n · 테마 | prompts/P03 | ☐ |
+| P3 | 디자인 시스템 · 내비게이션 · i18n · 테마 | prompts/P03 | ☑ |
 | P4 | 로그인 · 동의 · 가입 · 설정 · 둘러보기 (A-01~09) | prompts/P04 | ☐ |
 | P5 | 홈 · 알림 (H-01~03) | prompts/P05 | ☐ |
 | P6 | 오늘의 한 문장 (D-01~05) | prompts/P06 | ☐ |
@@ -26,9 +26,9 @@
 | P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☐ |
 
 ## 테스트 개수
-- Unit: 188 / 90 (P01 목표 ≥75 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
-- Integration: 121 / 4 (핵심 4개 R-03 · R-05 · S-09 · S-06 + 거부 매트릭스 · SQL 케이스표 · 불변식)
-- E2E: 1 / 20
+- Unit: 260 / 90 (실측 · P03 목표 ≥80 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
+- Integration: 121 / 4 (실측 · 핵심 4개 R-03 · R-05 · S-06 · S-09 + 거부 매트릭스 · SQL 케이스표 · 불변식)
+- E2E: 9 / 20 (실측 · smoke 1 + ui-catalog 8)
 
 ## 기능 (62 = 기획서 51 + 추가 11)
 H-01 ☐ H-02 ☐ ★H-03 ☐
@@ -58,3 +58,5 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 2026-12-09 · 재부팅 전 저장 · 진행 중 작업 없음, 작업 트리 깨끗(P0 · P1 · P1 보완 커밋 완료) · 남은 일: P2(DB · RLS · RPC + Integration) 시작 — 먼저 Docker(WSL2) · Supabase CLI 설치 확인 후 `supabase start`, 서버 SQL이 tests/cases/*.json을 읽게 하기, NaN · 존재하지 않는 날짜 검증은 RPC에서 · 막힌 것: 없음
 2026-12-09 · P2 · 테스트 먼저(103개 중 102 실패 확인) → 마이그레이션 0001~0008 · seed.sql · RLS 전 테이블 36개 · RPC 30개 + 내부 함수 · Storage · pg_cron 4개 · src/lib/supabase.ts + database.types.ts · Integration 111(리뷰 반영 9개 포함) · 완료 명령 5개 통과(Unit 180) · rules/safety 리뷰 반영 · ADR-017 · 남은 일: 문서의 `delete_my_account` · 설정 변경 RPC(P4), 7일 연속 보상(P5/P6), 리그 친구 묶음 SQL(P10), 전체 연락처 감지 SQL(P9), 신고자 남용 M4(P11) · 막힌 것: 없음
 2026-12-09 · P2 후속 · 성인 기준 국적 무관 만 19세로 통일(ADR-018, cohort.json 케이스표 TS · SQL 공유) · 알려진 한계를 P04 · P05 · P06 · P09 · P10 · P11 prompts의 "이월 항목"으로 이월 · 남은 일: 없음 · 막힌 것: 없음
+2026-12-09 · P3 · tokens.ts · Pretendard/JP 번들 · Q-01 대비 테스트 · 컴포넌트 26개 · AiText 브랜드 타입 · 탭 4개 + 라우트 그룹 · i18n ko/ja · 테마/언어 저장 · /dev/ui 카탈로그 · design-reviewer 반영(ADR-019) · 남은 일: Sheet 열림/Toast/녹음 중 상태 스크린샷, 글꼴 서브셋(P12), /dev/ui 프로덕션 숨김(P12) · 막힌 것: 없음
+2026-12-09 · P3 정리 · 글꼴 서브셋(ko: KS X 1001 한글 2,350자 / ja: 가나 + JIS X 0208 + 한글 2,350자 · 4굵기 ttf + woff2, 원본 미커밋, 합계 약 19MB) · design-reviewer 재검수 8.7/10(1차 7.5) · 리그 뒤로가기/단축 버튼 · Sheet/Toast/녹음 중 샘플 · lint 경고 0 · 다크 ai 색 · 남은 일: 비활성 버튼 가독성 · 토스트 위치 확인(P4 이후 화면에서) · 막힌 것: 없음

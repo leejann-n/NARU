@@ -28,7 +28,8 @@
 | 토큰 | 값 | 용도 |
 |---|---|---|
 | `surface` | paper를 흰색 쪽으로 60% (`#FCFBF8`) | 카드 |
-| `surfaceSunken` | line 50% | 입력창 · 세그먼트 바탕 |
+| `surfaceSunken` | line을 surface 위에 50% (라이트 `#F1EFE8` · 다크 `#242422`) | 입력창 · 세그먼트 바탕 |
+| `lineStrong` | 라이트 `#D6D1C4` · 다크 `#3E3D39` | 버튼 · 칩 · 세그먼트 인디케이터 · 스켈레톤 테두리/면 (카드는 `line`) — ADR-019 |
 | `scrim` | ink 40% | 모달 뒤 |
 | `pressed` | ink 6% | 눌림 |
 | `successText` | 라이트 `#1A7A4F` · 다크 `#3DBA85` | **글자용** 초록 ("자연스러워요" 등) |
@@ -43,7 +44,7 @@
 | `danger` | `#D64545` | 신고 · 삭제 아이콘 · 상태 점 · 테두리. **글자에는 쓰지 않는다**(글자는 `dangerText`) |
 | `accept` | `#E8664A` | 추천 카드의 **신청 원형 버튼 배경에만**. 위의 흰 아이콘은 3:1 이상(3.27:1) |
 | `token` | 라이트 `#9A7C1E` · 다크 `#C9A227` | 토큰 동전 아이콘 |
-| `ai` | `leagueFrom` 재사용 | AI 배지 스파클 아이콘 |
+| `ai` | 라이트 `leagueFrom` `#494FDF` · 다크 `#9498F0` (다크 칩 위 3:1 확보) | AI 배지 스파클 아이콘 |
 
 ### 대비 기준 (Q-01 테스트가 지킨다)
 - **글자**(`ink` · `inkMuted` · `successText` · `dangerText` 등)는 쓰이는 모든 배경(`paper` · `surface` · `surfaceSunken`)에서 **4.5:1 이상**.
@@ -57,7 +58,7 @@
 | `paper` | `#141414` |
 | `surface` | `#1C1C1C` |
 | `ink` | `#F7F4ED` |
-| `inkMuted` | `#A8A49C` (대비 검사로 확정) |
+| `inkMuted` | `#A8A49C` — **확정** (paper · surface · sunken 모두 6:1 이상, Q-01 테스트) |
 | `line` | `#2C2B28` |
 | 주 버튼 | paper색(`#F7F4ED`) 알약 + `#1C1C1C` 글자 (기획서 13쪽처럼) |
 
