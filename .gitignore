@@ -1,0 +1,45 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 실제 음성 파일은 Git에 두지 않는다
+*.m4a
+*.wav
+*.mp3
+*.aac
+*.caf
+recordings/
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# Expo / Node
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# 테스트
+playwright-report/
+test-results/
+coverage/
+
+# OS
+.DS_Store
+
+expo-env.d.ts
+.metro-health-check*
+/ios
+/android
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
