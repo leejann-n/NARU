@@ -23,44 +23,112 @@ export function rankWithTies<T extends { xp: number }>(entries: readonly T[]): (
 }
 
 export type LeagueParticipant = {
-  id: string; cohort: Cohort; xp: number; friends: ReadonlySet<string>;
+  id: string; cohort: Cohort;
+  /** 지난주 XP — 남는 자리를 채울 때 비슷한 사람끼리 모으는 기준 */
+  xp: number;
+  friends: ReadonlySet<string>;
   /** 리그에 나 표시하지 않기 (G3) */
   hidden?: boolean;
   status?: AccountStatus;
 };
 export type League = { cohort: Cohort; memberIds: string[] };
 
+class UnionFind {
+  private parent = new Map<string, string>();
+  find(x: string): string {
+    if (!this.parent.has(x)) this.parent.set(x, x);
+    let r = x;
+    while (this.parent.get(r) !== r) r = this.parent.get(r)!;
+    this.parent.set(x, r); // 경로 압축(한 단계)
+    return r;
+  }
+  union(a: string, b: string): void {
+    const [ra, rb] = [this.find(a), this.find(b)];
+    if (ra !== rb) this.parent.set(ra, rb);
+  }
+}
+
 /**
- * 30명 리그 편성(G-01): 같은 그룹 안에서, 가장 XP 높은 미배정자를 기준으로
- * 그의 (같은 그룹) 친구를 먼저 넣고 비슷한 XP 순으로 채운다.
+ * 30명 리그 편성(G-01), 같은 그룹 안에서:
+ * 1. 친구 관계(차단 제외)로 이어진 사람들을 union-find로 묶음(bundle)으로 만든다.
+ * 2. 묶음은 한 리그에 같이 넣는다. 정원을 넘는 묶음, 또는 안에 차단 관계가 낀 묶음은
+ *    친구 수가 많은 사람(허브)부터 친구를 따라가며 정원 안의 덩어리로 나눈다(덩어리 안에 차단 쌍 없음).
+ * 3. 가장 큰 묶음부터 리그를 열고, 남는 자리는 평균 XP가 비슷한 묶음(한 명짜리 포함)으로 채운다.
+ *    차단 관계가 있는 사람과는 같은 리그에 넣지 않는다.
  */
 export function buildLeagues(
   participants: readonly LeagueParticipant[],
   size: number = LEAGUE_SIZE,
   ctx: InteractContext = { isBlocked: () => false },
 ): League[] {
+  const blocked = (a: string, b: string) => ctx.isBlocked(a, b) || ctx.isBlocked(b, a);
   const leagues: League[] = [];
   for (const cohort of ['minor', 'adult'] as const) {
     const pool = participants
-      .filter((p) => p.cohort === cohort && !p.hidden && isActiveStatus(p.status ?? 'active')).sort((a, b) => b.xp - a.xp || a.id.localeCompare(b.id));
-    const unassigned = new Map(pool.map((p) => [p.id, p]));
-    for (const seed of pool) {
-      if (!unassigned.has(seed.id)) continue;
-      unassigned.delete(seed.id);
-      const members = [seed.id];
-      const byCloseness = (a: LeagueParticipant, b: LeagueParticipant) =>
-        Math.abs(a.xp - seed.xp) - Math.abs(b.xp - seed.xp) || a.id.localeCompare(b.id);
-      const friends = [...unassigned.values()].filter((p) => (seed.friends.has(p.id) || p.friends.has(seed.id)) && !ctx.isBlocked(seed.id, p.id) && !ctx.isBlocked(p.id, seed.id)).sort(byCloseness);
-      for (const f of friends) {
-        if (members.length >= size) break;
-        members.push(f.id);
-        unassigned.delete(f.id);
+      .filter((p) => p.cohort === cohort && !p.hidden && isActiveStatus(p.status ?? 'active'))
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const byId = new Map(pool.map((p) => [p.id, p]));
+
+    // 친구 간선 (한쪽만 친구로 적혀 있어도 간선, 차단 쌍은 제외)
+    const adj = new Map<string, Set<string>>(pool.map((p) => [p.id, new Set<string>()]));
+    const uf = new UnionFind();
+    for (const p of pool) {
+      for (const f of p.friends) {
+        if (!byId.has(f) || f === p.id || blocked(p.id, f)) continue;
+        adj.get(p.id)!.add(f);
+        adj.get(f)!.add(p.id);
+        uf.union(p.id, f);
       }
-      for (const p of [...unassigned.values()].sort(byCloseness)) {
-        if (members.length >= size) break;
-        members.push(p.id);
-        unassigned.delete(p.id);
+    }
+    const components = new Map<string, string[]>();
+    for (const p of pool) {
+      const root = uf.find(p.id);
+      components.set(root, [...(components.get(root) ?? []), p.id]);
+    }
+
+    // 묶음 만들기: 허브(친구 수 최다)부터 친구를 따라가며 정원 안의 덩어리로 자른다
+    const bundles: string[][] = [];
+    for (const comp of components.values()) {
+      const remaining = new Set(comp);
+      while (remaining.size > 0) {
+        const degree = (id: string) => [...adj.get(id)!].filter((f) => remaining.has(f)).length;
+        const hub = [...remaining].sort((a, b) => degree(b) - degree(a) || a.localeCompare(b))[0]!;
+        const chunk = [hub];
+        remaining.delete(hub);
+        for (let i = 0; i < chunk.length && chunk.length < size; i++) {
+          const next = [...adj.get(chunk[i]!)!]
+            .filter((f) => remaining.has(f))
+            .sort((a, b) => degree(b) - degree(a) || a.localeCompare(b));
+          for (const f of next) {
+            if (chunk.length >= size) break;
+            if (chunk.some((m) => blocked(m, f))) continue; // 차단 관계는 같은 덩어리에 못 들어감
+            chunk.push(f);
+            remaining.delete(f);
+          }
+        }
+        bundles.push(chunk);
       }
+    }
+
+    const meanXp = (ids: readonly string[]) => ids.reduce((s, id) => s + byId.get(id)!.xp, 0) / ids.length;
+    const open = new Set(bundles);
+    const seedOrder = (a: string[], b: string[]) => b.length - a.length || meanXp(b) - meanXp(a) || a[0]!.localeCompare(b[0]!);
+    while (open.size > 0) {
+      const seed = [...open].sort(seedOrder)[0]!;
+      open.delete(seed);
+      const members = [...seed];
+      for (;;) {
+        const room = size - members.length;
+        if (room <= 0) break;
+        const target = meanXp(members);
+        const fits = [...open].filter((b) => b.length <= room && !b.some((x) => members.some((m) => blocked(x, m))));
+        if (fits.length === 0) break;
+        fits.sort((a, b) => Math.abs(meanXp(a) - target) - Math.abs(meanXp(b) - target) || b.length - a.length || a[0]!.localeCompare(b[0]!));
+        const pick = fits[0]!;
+        open.delete(pick);
+        members.push(...pick);
+      }
+      members.sort((a, b) => byId.get(b)!.xp - byId.get(a)!.xp || a.localeCompare(b));
       leagues.push({ cohort, memberIds: members });
     }
   }

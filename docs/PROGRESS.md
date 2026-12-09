@@ -26,7 +26,7 @@
 | P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☐ |
 
 ## 테스트 개수
-- Unit: 135 / 90 (P01 목표 ≥75 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
+- Unit: 179 / 90 (P01 목표 ≥75 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
 - Integration: 0 / 4
 - E2E: 1 / 20
 
@@ -46,3 +46,4 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 2026-12-09 · 준비 · 문서 읽기 · 화면 PNG 9장 · 문서 점검 15건 반영(ADR-014, 기능 62개로 변경) · 남은 일: Docker(WSL2) · Supabase CLI 설치, git user 설정 · 막힌 것: 없음
 2026-12-09 · P0 · Expo(SDK 58, expo-router, web output=single) · TS strict + `@/` 별칭 · 의존성 · 폴더 골격 · 스크립트 5종 · ESLint 커스텀 규칙(hex 금지, GradientHeader 제한) · `src/lib/time.ts` + Unit 4 · Playwright 스모크 1 · supabase init(npx, devDependency) · git init · 남은 일: Docker(WSL2) 설치 후 `supabase start`(P2 전), 서버 Integration 테스트 파일 없음(P2) · 막힌 것: 없음
 2026-12-09 · P1 · src/core 모듈 20개 + constants/types · tests/cases 6개(interact · reward · limits · league · moderation · contrast) · Unit 135 통과 · rules/safety 리뷰 반영(ADR-016) · 남은 일: 서버 SQL이 같은 케이스표를 읽게(P2), NaN·존재하지 않는 날짜 검증은 RPC에서 · 막힌 것: 없음
+2026-12-09 · P1 보완 · 연락처 감지(숫자 9자리 이상 · 한글 숫자 · line 오탐 축소) · 리그 편성(친구 묶음 union-find · 분할 · 차단 분리) · tests/cases chat-safety.json 추가, league.json 갱신 · Unit 179 · 남은 일: 없음 · 막힌 것: 없음

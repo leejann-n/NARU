@@ -73,6 +73,38 @@ test('G-07 리그 편성에서 비표시 · 정지 계정은 빠지고, 차단�
   assert.deepEqual(leagues[0]!.memberIds, ['seed', 'ok']);
 });
 
+type LeagueCase = {
+  name: string; size: number;
+  participants: { id: string; cohort: 'minor' | 'adult'; xp: number }[];
+  friends: [string, string][]; blocks: [string, string][];
+  sameLeague: string[][]; separate: [string, string][];
+  expectedSizes?: { adult?: number[]; minor?: number[] };
+  hubLeagueSize?: number;
+};
+for (const c of read<{ buildLeagues: LeagueCase[] }>('league.json').buildLeagues) {
+  test(`G-01 리그 편성: ${c.name}`, () => {
+    const friendMap = new Map<string, Set<string>>(c.participants.map((p) => [p.id, new Set<string>()]));
+    for (const [a, b] of c.friends) { friendMap.get(a)!.add(b); friendMap.get(b)!.add(a); }
+    const blockSet = new Set(c.blocks.map(([a, b]) => `${a}>${b}`));
+    const leagues = buildLeagues(
+      c.participants.map((p) => ({ ...p, friends: friendMap.get(p.id)! })),
+      c.size,
+      { isBlocked: (a, b) => blockSet.has(`${a}>${b}`) },
+    );
+    const leagueOf = (id: string) => leagues.findIndex((l) => l.memberIds.includes(id));
+    // 한 사람은 정확히 한 리그, 정원 초과 없음
+    assert.equal(leagues.flatMap((l) => l.memberIds).length, c.participants.length);
+    assert.ok(leagues.every((l) => l.memberIds.length <= c.size));
+    for (const group of c.sameLeague) assert.equal(new Set(group.map(leagueOf)).size, 1, group.join(','));
+    for (const [a, b] of c.separate) assert.notEqual(leagueOf(a), leagueOf(b), `${a} / ${b}`);
+    for (const cohort of ['adult', 'minor'] as const) {
+      const want = c.expectedSizes?.[cohort];
+      if (want) assert.deepEqual(leagues.filter((l) => l.cohort === cohort).map((l) => l.memberIds.length).sort((x, y) => y - x), want);
+    }
+    if (c.hubLeagueSize) assert.equal(leagues[leagueOf('hub')]!.memberIds.length, c.hubLeagueSize);
+  });
+}
+
 // ── matching ──
 const me: MatchSeeker = { id: 'me', nativeLanguage: 'ko', learningLanguage: 'ja', cohort: 'adult', status: 'active', interests: ['cafe', 'game', 'anime'] };
 const cand = (id: string, o: Partial<MatchCandidate> = {}): MatchCandidate => ({

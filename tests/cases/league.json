@@ -1,18 +1,876 @@
 {
   "description": "동점 순위(G-04) · 국가 합계(G-06/G-07). SQL league_board / country_totals_v도 같은 표를 읽는다.",
   "rank": [
-    { "name": "동점 3명은 같은 순위, 다음은 건너뜀", "xp": [100, 90, 90, 90, 50], "expectedRanks": [1, 2, 2, 2, 5] },
-    { "name": "1, 2, 2, 4", "xp": [30, 20, 20, 10], "expectedRanks": [1, 2, 2, 4] },
-    { "name": "전원 0점이면 모두 1위", "xp": [0, 0, 0], "expectedRanks": [1, 1, 1] }
+    {
+      "name": "동점 3명은 같은 순위, 다음은 건너뜀",
+      "xp": [
+        100,
+        90,
+        90,
+        90,
+        50
+      ],
+      "expectedRanks": [
+        1,
+        2,
+        2,
+        2,
+        5
+      ]
+    },
+    {
+      "name": "1, 2, 2, 4",
+      "xp": [
+        30,
+        20,
+        20,
+        10
+      ],
+      "expectedRanks": [
+        1,
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "전원 0점이면 모두 1위",
+      "xp": [
+        0,
+        0,
+        0
+      ],
+      "expectedRanks": [
+        1,
+        1,
+        1
+      ]
+    }
   ],
   "countryTotals": [
-    { "name": "데모와 비표시는 합계에서 제외", "entries": [
-      { "country": "KR", "xp": 100, "isDemo": false, "hidden": false },
-      { "country": "KR", "xp": 999, "isDemo": true, "hidden": false },
-      { "country": "KR", "xp": 50, "isDemo": false, "hidden": true },
-      { "country": "JP", "xp": 70, "isDemo": false, "hidden": false } ], "expected": { "KR": 100, "JP": 70 } },
-    { "name": "데모만 있는 국가는 0", "entries": [
-      { "country": "KR", "xp": 40, "isDemo": false, "hidden": false },
-      { "country": "JP", "xp": 500, "isDemo": true, "hidden": false } ], "expected": { "KR": 40, "JP": 0 } }
+    {
+      "name": "데모와 비표시는 합계에서 제외",
+      "entries": [
+        {
+          "country": "KR",
+          "xp": 100,
+          "isDemo": false,
+          "hidden": false
+        },
+        {
+          "country": "KR",
+          "xp": 999,
+          "isDemo": true,
+          "hidden": false
+        },
+        {
+          "country": "KR",
+          "xp": 50,
+          "isDemo": false,
+          "hidden": true
+        },
+        {
+          "country": "JP",
+          "xp": 70,
+          "isDemo": false,
+          "hidden": false
+        }
+      ],
+      "expected": {
+        "KR": 100,
+        "JP": 70
+      }
+    },
+    {
+      "name": "데모만 있는 국가는 0",
+      "entries": [
+        {
+          "country": "KR",
+          "xp": 40,
+          "isDemo": false,
+          "hidden": false
+        },
+        {
+          "country": "JP",
+          "xp": 500,
+          "isDemo": true,
+          "hidden": false
+        }
+      ],
+      "expected": {
+        "KR": 40,
+        "JP": 0
+      }
+    }
+  ],
+  "buildLeagues": [
+    {
+      "name": "친구 3명(사슬)은 XP가 멀어도 같은 리그",
+      "size": 30,
+      "participants": [
+        {
+          "id": "a",
+          "cohort": "adult",
+          "xp": 900
+        },
+        {
+          "id": "b",
+          "cohort": "adult",
+          "xp": 5
+        },
+        {
+          "id": "c",
+          "cohort": "adult",
+          "xp": 450
+        },
+        {
+          "id": "o0",
+          "cohort": "adult",
+          "xp": 440
+        },
+        {
+          "id": "o1",
+          "cohort": "adult",
+          "xp": 441
+        },
+        {
+          "id": "o2",
+          "cohort": "adult",
+          "xp": 442
+        },
+        {
+          "id": "o3",
+          "cohort": "adult",
+          "xp": 443
+        },
+        {
+          "id": "o4",
+          "cohort": "adult",
+          "xp": 444
+        },
+        {
+          "id": "o5",
+          "cohort": "adult",
+          "xp": 445
+        },
+        {
+          "id": "o6",
+          "cohort": "adult",
+          "xp": 446
+        },
+        {
+          "id": "o7",
+          "cohort": "adult",
+          "xp": 447
+        },
+        {
+          "id": "o8",
+          "cohort": "adult",
+          "xp": 448
+        },
+        {
+          "id": "o9",
+          "cohort": "adult",
+          "xp": 449
+        },
+        {
+          "id": "o10",
+          "cohort": "adult",
+          "xp": 450
+        },
+        {
+          "id": "o11",
+          "cohort": "adult",
+          "xp": 451
+        },
+        {
+          "id": "o12",
+          "cohort": "adult",
+          "xp": 452
+        },
+        {
+          "id": "o13",
+          "cohort": "adult",
+          "xp": 453
+        },
+        {
+          "id": "o14",
+          "cohort": "adult",
+          "xp": 454
+        },
+        {
+          "id": "o15",
+          "cohort": "adult",
+          "xp": 455
+        },
+        {
+          "id": "o16",
+          "cohort": "adult",
+          "xp": 456
+        },
+        {
+          "id": "o17",
+          "cohort": "adult",
+          "xp": 457
+        },
+        {
+          "id": "o18",
+          "cohort": "adult",
+          "xp": 458
+        },
+        {
+          "id": "o19",
+          "cohort": "adult",
+          "xp": 459
+        },
+        {
+          "id": "o20",
+          "cohort": "adult",
+          "xp": 460
+        },
+        {
+          "id": "o21",
+          "cohort": "adult",
+          "xp": 461
+        },
+        {
+          "id": "o22",
+          "cohort": "adult",
+          "xp": 462
+        },
+        {
+          "id": "o23",
+          "cohort": "adult",
+          "xp": 463
+        },
+        {
+          "id": "o24",
+          "cohort": "adult",
+          "xp": 464
+        },
+        {
+          "id": "o25",
+          "cohort": "adult",
+          "xp": 465
+        },
+        {
+          "id": "o26",
+          "cohort": "adult",
+          "xp": 466
+        },
+        {
+          "id": "o27",
+          "cohort": "adult",
+          "xp": 467
+        },
+        {
+          "id": "o28",
+          "cohort": "adult",
+          "xp": 468
+        },
+        {
+          "id": "o29",
+          "cohort": "adult",
+          "xp": 469
+        },
+        {
+          "id": "o30",
+          "cohort": "adult",
+          "xp": 470
+        },
+        {
+          "id": "o31",
+          "cohort": "adult",
+          "xp": 471
+        },
+        {
+          "id": "o32",
+          "cohort": "adult",
+          "xp": 472
+        },
+        {
+          "id": "o33",
+          "cohort": "adult",
+          "xp": 473
+        },
+        {
+          "id": "o34",
+          "cohort": "adult",
+          "xp": 474
+        },
+        {
+          "id": "o35",
+          "cohort": "adult",
+          "xp": 475
+        },
+        {
+          "id": "o36",
+          "cohort": "adult",
+          "xp": 476
+        },
+        {
+          "id": "o37",
+          "cohort": "adult",
+          "xp": 477
+        },
+        {
+          "id": "o38",
+          "cohort": "adult",
+          "xp": 478
+        },
+        {
+          "id": "o39",
+          "cohort": "adult",
+          "xp": 479
+        }
+      ],
+      "friends": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ],
+      "blocks": [],
+      "sameLeague": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "separate": [],
+      "expectedSizes": {
+        "adult": [
+          30,
+          13
+        ]
+      }
+    },
+    {
+      "name": "35명 묶음(허브 1 + 친구 34)은 정원 30으로 분할",
+      "size": 30,
+      "participants": [
+        {
+          "id": "hub",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s0",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s1",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s2",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s3",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s4",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s5",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s6",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s7",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s8",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s9",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s10",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s11",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s12",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s13",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s14",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s15",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s16",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s17",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s18",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s19",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s20",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s21",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s22",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s23",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s24",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s25",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s26",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s27",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s28",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s29",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s30",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s31",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s32",
+          "cohort": "adult",
+          "xp": 100
+        },
+        {
+          "id": "s33",
+          "cohort": "adult",
+          "xp": 100
+        }
+      ],
+      "friends": [
+        [
+          "hub",
+          "s0"
+        ],
+        [
+          "hub",
+          "s1"
+        ],
+        [
+          "hub",
+          "s2"
+        ],
+        [
+          "hub",
+          "s3"
+        ],
+        [
+          "hub",
+          "s4"
+        ],
+        [
+          "hub",
+          "s5"
+        ],
+        [
+          "hub",
+          "s6"
+        ],
+        [
+          "hub",
+          "s7"
+        ],
+        [
+          "hub",
+          "s8"
+        ],
+        [
+          "hub",
+          "s9"
+        ],
+        [
+          "hub",
+          "s10"
+        ],
+        [
+          "hub",
+          "s11"
+        ],
+        [
+          "hub",
+          "s12"
+        ],
+        [
+          "hub",
+          "s13"
+        ],
+        [
+          "hub",
+          "s14"
+        ],
+        [
+          "hub",
+          "s15"
+        ],
+        [
+          "hub",
+          "s16"
+        ],
+        [
+          "hub",
+          "s17"
+        ],
+        [
+          "hub",
+          "s18"
+        ],
+        [
+          "hub",
+          "s19"
+        ],
+        [
+          "hub",
+          "s20"
+        ],
+        [
+          "hub",
+          "s21"
+        ],
+        [
+          "hub",
+          "s22"
+        ],
+        [
+          "hub",
+          "s23"
+        ],
+        [
+          "hub",
+          "s24"
+        ],
+        [
+          "hub",
+          "s25"
+        ],
+        [
+          "hub",
+          "s26"
+        ],
+        [
+          "hub",
+          "s27"
+        ],
+        [
+          "hub",
+          "s28"
+        ],
+        [
+          "hub",
+          "s29"
+        ],
+        [
+          "hub",
+          "s30"
+        ],
+        [
+          "hub",
+          "s31"
+        ],
+        [
+          "hub",
+          "s32"
+        ],
+        [
+          "hub",
+          "s33"
+        ]
+      ],
+      "blocks": [],
+      "sameLeague": [],
+      "separate": [],
+      "expectedSizes": {
+        "adult": [
+          30,
+          5
+        ]
+      },
+      "hubLeagueSize": 30
+    },
+    {
+      "name": "차단한 친구는 서로 다른 리그",
+      "size": 30,
+      "participants": [
+        {
+          "id": "a",
+          "cohort": "adult",
+          "xp": 10
+        },
+        {
+          "id": "b",
+          "cohort": "adult",
+          "xp": 10
+        }
+      ],
+      "friends": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "blocks": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "sameLeague": [],
+      "separate": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expectedSizes": {
+        "adult": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "사슬 a-c-b에서 a가 b를 차단하면 a와 b는 분리",
+      "size": 30,
+      "participants": [
+        {
+          "id": "a",
+          "cohort": "adult",
+          "xp": 10
+        },
+        {
+          "id": "b",
+          "cohort": "adult",
+          "xp": 10
+        },
+        {
+          "id": "c",
+          "cohort": "adult",
+          "xp": 10
+        }
+      ],
+      "friends": [
+        [
+          "a",
+          "c"
+        ],
+        [
+          "c",
+          "b"
+        ]
+      ],
+      "blocks": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "sameLeague": [],
+      "separate": [
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    {
+      "name": "성인과 미성년은 친구여도 섞이지 않음",
+      "size": 30,
+      "participants": [
+        {
+          "id": "a",
+          "cohort": "adult",
+          "xp": 10
+        },
+        {
+          "id": "m",
+          "cohort": "minor",
+          "xp": 10
+        },
+        {
+          "id": "a2",
+          "cohort": "adult",
+          "xp": 10
+        }
+      ],
+      "friends": [
+        [
+          "a",
+          "m"
+        ],
+        [
+          "m",
+          "a2"
+        ]
+      ],
+      "blocks": [],
+      "sameLeague": [],
+      "separate": [
+        [
+          "a",
+          "m"
+        ],
+        [
+          "a2",
+          "m"
+        ]
+      ],
+      "expectedSizes": {
+        "adult": [
+          2
+        ],
+        "minor": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "남는 자리는 지난주 XP가 비슷한 사람으로 채움",
+      "size": 4,
+      "participants": [
+        {
+          "id": "f1",
+          "cohort": "adult",
+          "xp": 500
+        },
+        {
+          "id": "f2",
+          "cohort": "adult",
+          "xp": 500
+        },
+        {
+          "id": "near1",
+          "cohort": "adult",
+          "xp": 490
+        },
+        {
+          "id": "near2",
+          "cohort": "adult",
+          "xp": 510
+        },
+        {
+          "id": "far1",
+          "cohort": "adult",
+          "xp": 10
+        },
+        {
+          "id": "far2",
+          "cohort": "adult",
+          "xp": 20
+        }
+      ],
+      "friends": [
+        [
+          "f1",
+          "f2"
+        ]
+      ],
+      "blocks": [],
+      "sameLeague": [
+        [
+          "f1",
+          "f2",
+          "near1",
+          "near2"
+        ]
+      ],
+      "separate": [
+        [
+          "f1",
+          "far1"
+        ]
+      ]
+    }
   ]
 }

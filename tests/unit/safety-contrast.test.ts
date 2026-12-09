@@ -6,32 +6,19 @@ import { decideAutoAction, reportSeverity, transitionStatus, reporterRestriction
 import { blend, contrastRatio, leagueGradientCheck, meetsNonText, meetsText } from '../../src/core/contrast';
 import type { AccountStatus } from '../../src/core/types';
 
-test('X-09 전화번호 · 메신저 · 링크 · 이메일을 감지한다', () => {
-  assert.deepEqual(detectContact('010-1234-5678').kinds, ['phone']);
-  assert.deepEqual(detectContact('내 번호 01012345678 이야').kinds, ['phone']);
-  assert.deepEqual(detectContact('090 1234 5678').kinds, ['phone']);
-  assert.deepEqual(detectContact('line: abc').kinds, ['messenger']);
-  assert.deepEqual(detectContact('카톡 아이디 naru_123').kinds, ['messenger']);
-  assert.deepEqual(detectContact('인스타 @naru.official').kinds, ['messenger']);
-  assert.deepEqual(detectContact('https://example.com/x').kinds, ['url']);
-  assert.deepEqual(detectContact('www.naver.com 와봐').kinds, ['url']);
-  assert.deepEqual(detectContact('mail me: a.b@example.co.kr').kinds.includes('email'), true);
-});
+type ChatTable = { catch: { text: string; kinds: string[]; note?: string }[]; clean: string[] };
+const chat = JSON.parse(readFileSync(new URL('../cases/chat-safety.json', import.meta.url), 'utf8')) as ChatTable;
 
-test('X-09 우회 표기도 잡는다: 국제번호 · 전각 숫자 · 구분자 없는 카톡 ID', () => {
-  assert.deepEqual(detectContact('+82 10-1234-5678').kinds, ['phone']);
-  assert.deepEqual(detectContact('+81 90-1234-5678').kinds, ['phone']);
-  assert.deepEqual(detectContact('０９０－１２３４－５６７８').kinds, ['phone']);
-  assert.deepEqual(detectContact('카톡 abc123').kinds, ['messenger']);
-  assert.deepEqual(detectContact('my site foo.xyz').kinds, ['url']);
-});
-
-test('X-09 일반 문장은 오탐하지 않는다', () => {
-  for (const s of [
-    '오늘 점심 뭐 먹었어?', '2026-12-09에 만나요', '3시 30분에 봐요', 'I like this line of the song',
-    '今日はいい天気ですね', '카페에서 공부했어요', '100명 중 3등이에요', '12:30 도착', 'sounds ok.me too', '카톡 하자', 'ねえ、line で話そう',
-  ]) assert.equal(detectContact(s).found, false, s);
-});
+for (const c of chat.catch) {
+  test(`X-09 감지: ${c.text}${c.note ? ` (${c.note})` : ''}`, () => {
+    assert.deepEqual(detectContact(c.text).kinds, c.kinds);
+  });
+}
+for (const text of chat.clean) {
+  test(`X-09 일상 문장은 오탐하지 않는다: ${text}`, () => {
+    assert.deepEqual(detectContact(text), { found: false, kinds: [] });
+  });
+}
 
 test('X-09 · C6 성인은 경고, 미성년은 차단', () => {
   assert.deepEqual(chatSafetyDecision('010-1234-5678', 'adult'), { action: 'warn', kinds: ['phone'] });
