@@ -19,6 +19,7 @@ export function Chip({ label, selected, onPress, testID }: ChipProps) {
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
+      aria-pressed={!!selected}   // 켜고 끄는 버튼: 웹 보조기기에 상태가 전달된다
       accessibilityLabel={label}
       haptic="selection"
       onPress={onPress}

@@ -60,3 +60,26 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 2026-12-09 · P2 후속 · 성인 기준 국적 무관 만 19세로 통일(ADR-018, cohort.json 케이스표 TS · SQL 공유) · 알려진 한계를 P04 · P05 · P06 · P09 · P10 · P11 prompts의 "이월 항목"으로 이월 · 남은 일: 없음 · 막힌 것: 없음
 2026-12-09 · P3 · tokens.ts · Pretendard/JP 번들 · Q-01 대비 테스트 · 컴포넌트 26개 · AiText 브랜드 타입 · 탭 4개 + 라우트 그룹 · i18n ko/ja · 테마/언어 저장 · /dev/ui 카탈로그 · design-reviewer 반영(ADR-019) · 남은 일: Sheet 열림/Toast/녹음 중 상태 스크린샷, 글꼴 서브셋(P12), /dev/ui 프로덕션 숨김(P12) · 막힌 것: 없음
 2026-12-09 · P3 정리 · 글꼴 서브셋(ko: KS X 1001 한글 2,350자 / ja: 가나 + JIS X 0208 + 한글 2,350자 · 4굵기 ttf + woff2, 원본 미커밋, 합계 약 19MB) · design-reviewer 재검수 8.7/10(1차 7.5) · 리그 뒤로가기/단축 버튼 · Sheet/Toast/녹음 중 샘플 · lint 경고 0 · 다크 ai 색 · 남은 일: 비활성 버튼 가독성 · 토스트 위치 확인(P4 이후 화면에서) · 막힌 것: 없음
+2026-12-09 · P04 진행 중 인계 메모 (WIP 커밋 · 완료 아님 · 위 단계표의 P4는 ☐ 그대로)
+- 끝난 것
+  - 서버: 0009(update_my_settings 허용목록 RPC · 국적/생년월일/성별/닉네임 변경 시 immutable_field · 재가입 차단을 이메일 + 소셜 provider sub 해시로 확장 + HMAC 소금(naru_server_secrets) · 신원 없는 가입 identity_unavailable · naru_ban_identities를 complete_profile/admin_decide가 사용), 0010(is_nickname_taken). 로컬 DB에 적용 완료. Integration 134 통과(기존 121 + 신규 13).
+  - Unit 276 통과(src/core/onboarding.ts: 입장 경로 · 접근 가드 · 만 14세 경계 · 연령대 · 1단계 검증 · 관심사 · 비밀번호 힌트).
+  - 앱: AppApi 인터페이스 + supabaseApi + mockApi(EXPO_PUBLIC_NARU_MOCK=1 전용), SessionProvider · 경로 가드(app/_layout.tsx) · 로그인 · 이메일(가입/로그인/재설정/인증 안내) · 동의 · 재동의 · 프로필 1/2단계(생년월일 휠) · A-08 미성년 안내 시트 · 설정 · 개인정보 · 둘러보기(DemoGate · 데모 배지 · 데모 홈) · 마이 탭 진입. i18n ko/ja 161키 추가. 약관 초안 4개(legal/*.md) + scripts/gen-legal.mjs(seed-legal.sql, legalDocs.ts 생성).
+  - e2e/p04-auth.spec.ts 13개 작성(필수 6 + 재가입 차단 · 재동의 · 가드 · 개인정보), 기존 e2e는 seedReadyUser로 로그인 상태 심음. E2E는 모의 서버 빌드(dist-e2e, 포트 8091, scripts/e2e-server.mjs).
+  - 접근성 보강: Chip aria-pressed, SegmentedTabs aria-selected, ConsentRow aria-checked (RN-web이 accessibilityState를 DOM에 안 내보냄).
+  - 이번 세션 앞부분: e2e 안정화 커밋 완료(워커 2 · --no-compression · 글꼴 대기 헬퍼).
+- 남은 것 (P04 할 일 중 미완)
+  - 화면 스크린샷(로그인 · 동의 · 프로필 · 설정 × 라이트/다크/일본어)과 design-reviewer 검수 — 제목/본문/캡션 굵기 위계 확인 포함(약하면 tokens.ts 굵기 조정). 아직 한 장도 안 찍음.
+  - /verify 5개 명령 전체 통과 확인(typecheck · lint는 마지막 확인 시 통과, export:web · e2e 미확인, e2e는 아래 불안정 건).
+  - 프로덕션 export에 mock이 안 들어가는지 확인(dist에서 'naru.mock.db' · 'mock.test' grep).
+  - 문서: ADR-020(모의 서버 · 네이티브 Apple/Google 로그인은 EXT-02·03 키가 생길 때까지 provider_unavailable · HMAC 소금 · 닉네임 확인 RPC · app/index.tsx 삭제) 미작성, PROGRESS 기능 체크(A-01~09) 및 단계표 갱신 미함.
+  - rules/safety 리뷰어 점검(update_my_settings · 재가입 차단 · 둘러보기 쓰기 차단) 미실시.
+  - 알려진 한계: 계정 삭제는 자리(P11), 차단 목록은 자리, 음성 동의 철회 시 "내 녹음 모두 삭제" 선택지 미구현(P06 연계), 로그인 직후 서버 테마/언어 덮어쓰기 정책은 임시.
+- 불안정/실패 · 원인 추정
+  - e2e: 빌드 직후 또는 첫 실행의 첫 테스트(smoke, p04 (1))가 약 1/3 확률로 실패. 증상: 탭 바만 보이고 홈 내용이 DOM에 없음 / login-email이 "not visible"로 30초 대기. 원인 추정: reanimated FadeUp(entering) 애니메이션이 느린 첫 로드에서 내용을 visibility 숨김 상태로 남김(font 문제는 아님 — 이미 확인·배제). 두 번째 실행부터는 연속 통과.
+  - 시도하려던 대책(미적용): playwright.config.ts의 use에 reducedMotion: 'reduce' 추가(FadeUp이 애니메이션 없이 렌더). 다만 실제 앱에서도 같은 증상이 날 수 있으니 FadeUp 자체 점검(예: entering 대신 opacity 상태 애니메이션) 필요.
+  - 포트 8081은 다른 프로세스(Expo 개발 서버 추정)가 사용 중이라 E2E는 8091 사용.
+- 내일 첫 번째로 할 일
+  1. FadeUp 숨김 증상 확정: reducedMotion 적용 후 e2e를 빌드 직후 포함 연속 5회 실행. 필요하면 FadeUp을 안전하게 수정.
+  2. 스크린샷 + design-reviewer(굵기 위계 포함) → 반영.
+  3. /verify 5개 · prod 번들에서 mock 제외 확인 · ADR-020 · PROGRESS 체크 · rules/safety 리뷰 후 P04 정식 커밋.

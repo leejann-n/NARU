@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Badge } from './Badge';
+import { useIsDemo } from './demo';
 import { FadeUp } from './motion';
 import { Text } from './Text';
 import { useTheme } from './theme';
@@ -23,7 +25,8 @@ export interface ScreenProps {
 
 /** 안전 영역 · 스크롤 · 당겨서 새로고침 · 큰 제목. 좌우 여백 20, 섹션 간격 32. 내용은 fade-up 8px. */
 export function Screen({ title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
-  const { c } = useTheme();
+  const { c, t } = useTheme();
+  const demo = useIsDemo();
   const insets = useSafeAreaInsets();
   const header = title || headerRight ? (
     <View style={styles.header}>
@@ -36,6 +39,11 @@ export function Screen({ title, headerRight, scroll = true, refreshing, onRefres
   const pad = { paddingTop: insets.top + space[3], paddingBottom: (tabs ? space[6] : insets.bottom) + space[8] };
   const body = (
     <FadeUp style={[styles.body, contentStyle]}>
+      {demo ? (
+        <View style={styles.demo}>
+          <Badge kind="demo" label={t('badge.demo')} />
+        </View>
+      ) : null}
       {header}
       {children}
     </FadeUp>
@@ -81,4 +89,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   title: { flex: 1 },
   section: { gap: space[3] },
+  // 본문 gap(32)을 줄여 배지를 제목 가까이에 붙인다.
+  demo: { marginBottom: space[2] - layout.section },
 });

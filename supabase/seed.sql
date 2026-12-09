@@ -31,10 +31,7 @@ insert into public.profiles (id, nickname, country, native_language, learning_la
 insert into public.private_profiles (user_id, birth_date, gender, cohort) values ('00000000-0000-4000-8000-0000000000ad', '1990-01-01', 'undisclosed', 'adult');
 insert into public.user_roles (user_id, role) values ('00000000-0000-4000-8000-0000000000ad', 'admin');
 
--- ── 약관 초안 버전 1 (법률 검토 전 초안: legal/ 참조) ─────
-insert into public.legal_documents (kind, version, lang, body_md)
-select k, 1, l, '# ' || k || E'\n\n초안(법률 검토 전) · ドラフト(法務確認前)'
-from unnest(array['terms', 'privacy', 'overseas_transfer', 'age14', 'voice', 'marketing']) k, unnest(array['ko', 'ja']) l;
+-- ── 약관 v1: supabase/seed-legal.sql (legal/*.md 에서 생성 — `npm run legal:gen`). config.jsonc sql_paths 에서 이어 읽는다 ─────
 
 -- ── 오늘의 한 문장: 오늘부터 30일(한 · 일). 시드는 10문장을 순환한다 ─────
 create temporary table _seed_sentences (lang text, n int, text text, mko text, mja text, note text);

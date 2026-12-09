@@ -26,6 +26,7 @@ export function ConsentRow({ label, checked, required, onToggle, onView, large, 
         testID={testID}
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={`${label}, ${required ? t('consent.required') : t('consent.optional')}`}
         haptic="selection"
         onPress={onToggle}

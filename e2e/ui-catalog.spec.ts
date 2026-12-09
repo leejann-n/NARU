@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fontsReady, openPage } from './helpers';
+import { fontsReady, openPage, seedReadyUser } from './helpers';
 
 // 카탈로그(/dev/ui) 스크린샷: 375×812, 라이트 · 다크 · 일본어. 결과는 e2e/shots/에 저장(Git 제외).
 async function open(page: Page, theme: 'light' | 'dark', locale: 'ko' | 'ja') {
@@ -49,6 +49,7 @@ test('테마 · 언어를 바꾸고 다시 열어도 유지된다 (기기 저장
 });
 
 test('하단 탭 4개: 홈 · 학습 · 교류 · 마이', async ({ page }) => {
+  await seedReadyUser(page);
   await openPage(page, '/');
   for (const name of ['홈', '학습', '교류', '마이']) await expect(page.getByRole('tab', { name })).toBeVisible();
   await page.getByRole('tab', { name: '교류' }).click();

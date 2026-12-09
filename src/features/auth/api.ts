@@ -1,0 +1,111 @@
+// 앱이 서버와 나누는 모든 가입 · 프로필 · 동의 · 설정 호출의 한 통로.
+// 구현은 둘: supabaseApi(실서버) · mockApi(개발 · E2E 전용, 프로덕션 번들에서는 제외 — ADR-020).
+import type { Country, Language } from '@/core/types';
+import type { Gender } from '@/core/onboarding';
+
+export type Provider = 'apple' | 'google';
+
+export type AuthErrorCode =
+  | 'invalid_credentials' | 'email_not_confirmed' | 'email_taken' | 'weak_password' | 'invalid_email'
+  | 'banned_identity' | 'identity_unavailable' | 'provider_unavailable' | 'network' | 'unknown';
+
+export class AuthError extends Error {
+  constructor(public readonly code: AuthErrorCode, message?: string) {
+    super(message ?? code);
+    this.name = 'AuthError';
+  }
+}
+
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  emailVerified: boolean;
+}
+
+export interface MyProfile {
+  id: string;
+  nickname: string;
+  country: 'kr' | 'jp';
+  native_language: Language;
+  learning_language: Language;
+  level: string;
+  interests: string[];
+  can_teach: string[];
+  ui_language: Language;
+  theme: 'system' | 'light' | 'dark';
+  hide_from_league: boolean;
+  status: 'active' | 'restricted' | 'suspended' | 'banned';
+  suspended_until: string | null;
+  /** 본인에게만 오는 계산된 연령 그룹 (생년월일은 오지 않는다) */
+  cohort?: 'minor' | 'adult';
+}
+
+export interface ConsentItem {
+  kind: string;
+  version: number;
+  granted_at: string;
+  withdrawn_at: string | null;
+}
+
+export interface LegalDoc {
+  kind: string;
+  version: number;
+  lang: Language;
+  body_md: string;
+}
+
+export interface ConsentChoice {
+  kind: string;
+  version: number;
+}
+
+export interface CompleteProfileInput {
+  nickname: string;
+  country: Country;
+  nativeLanguage: Language;
+  level: string;
+  interests: string[];
+  canTeach: string[];
+  birthDate: string;
+  gender: Gender;
+  uiLanguage: Language;
+  consents: ConsentChoice[];
+}
+
+export type SettingsPatch = Partial<{
+  theme: 'system' | 'light' | 'dark';
+  ui_language: Language;
+  native_language: Language;
+  level: string;
+  hide_from_league: boolean;
+  interests: string[];
+  can_teach: string[];
+}>;
+
+export type DemoSection = 'home' | 'learn' | 'exchange' | 'league' | 'my';
+
+export interface AppApi {
+  readonly kind: 'supabase' | 'mock';
+  getUser(): Promise<AuthUser | null>;
+  onAuthChange(cb: () => void): () => void;
+  signUpEmail(email: string, password: string): Promise<{ needsVerification: boolean }>;
+  signInEmail(email: string, password: string): Promise<void>;
+  resetPassword(email: string): Promise<void>;
+  signInProvider(provider: Provider): Promise<void>;
+  signOut(): Promise<void>;
+
+  myProfile(): Promise<MyProfile | null>;
+  isNicknameTaken(nickname: string): Promise<boolean>;
+  completeProfile(input: CompleteProfileInput): Promise<void>;
+  updateSettings(patch: SettingsPatch): Promise<MyProfile>;
+
+  listConsents(): Promise<ConsentItem[]>;
+  currentLegalVersions(): Promise<Record<string, number>>;
+  legalDocument(kind: string, lang: Language): Promise<LegalDoc | null>;
+  recordConsent(kind: string, version: number): Promise<void>;
+  withdrawConsent(kind: string): Promise<void>;
+  exportMyData(): Promise<unknown>;
+
+  /** 로그인 · 동의 없이 부를 수 있는 유일한 조회 (A-09). 쓰기 없음. */
+  demoBrowse(section: DemoSection): Promise<Record<string, unknown>>;
+}

@@ -591,6 +591,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"naru_server_secrets": {
+                  Row: {
+                    "name": string,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "name": string,"value": string
+                  }
+                  Update: {
+                    "name"?: string,"value"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"notifications": {
                   Row: {
                     "created_at": string,"id": string,"kind": string,"payload": NonNullable<Json>,"read_at": string | null,"user_id": string
@@ -883,6 +897,9 @@ isOneToOne: false
 "grant_reward":
 { Args: { "p_amount": number,"p_currency": string,"p_reason": string,"p_target_id": string,"p_user": string }; Returns: Json
                            },
+"is_nickname_taken":
+{ Args: { "p_nickname": string }; Returns: boolean
+                           },
 "league_board":
 { Args: { "p_scope": string }; Returns: {
               "country": string,"is_me": boolean,"nickname": string,"rank": number,"user_id": string,"xp": number
@@ -905,6 +922,9 @@ isOneToOne: false
                            },
 "naru_balance":
 { Args: { "p_currency"?: string,"p_user": string }; Returns: number
+                           },
+"naru_ban_identities":
+{ Args: { "p_reason": string,"p_user": string }; Returns: undefined
                            },
 "naru_can_interact":
 { Args: { "a": string,"b": string }; Returns: boolean
@@ -1014,6 +1034,12 @@ isOneToOne: false
 "naru_friend_request_cost":
 { Args: { "p_sent_today": number }; Returns: number
                            },
+"naru_identity_hash":
+{ Args: { "p_kind": string,"p_value": string }; Returns: string
+                           },
+"naru_identity_hashes":
+{ Args: { "p_user": string }; Returns: (string)[]
+                           },
 "naru_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1090,6 +1116,9 @@ isOneToOne: false
                            },
 "unlock_more_recommendations":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"update_my_settings":
+{ Args: { "p_patch": Json }; Returns: Json
                            },
 "withdraw_consent":
 { Args: { "p_kind": string }; Returns: undefined

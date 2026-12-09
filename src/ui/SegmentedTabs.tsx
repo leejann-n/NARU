@@ -58,6 +58,7 @@ export function SegmentedTabs<V extends string>({ options, value, onChange, onGr
             key={o.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            aria-selected={selected}
             accessibilityLabel={o.label}
             haptic={false}
             onPress={() => {
