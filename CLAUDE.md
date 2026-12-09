@@ -96,6 +96,7 @@ tests/unit/ tests/integration/ tests/cases/ e2e/
 - 외부 준비물(`OPEN_QUESTIONS.md` EXT-*)이 없으면 mock · 환경변수 자리 · TODO를 만들고 계속 진행.
 - UI를 만든 뒤에는 Playwright 스크린샷(375×812, 라이트 · 다크 · 일본어)을 찍어 직접 확인하고 다듬는다.
 - 기능 하나 끝날 때마다 `docs/PROGRESS.md` 체크. 커밋 메시지에 기능 ID: `feat(D-03): 공개 범위 선택 후 평가 요청`.
+- ADR은 항상 `docs/DECISIONS.md`의 "템플릿" 블록 위에 추가한다.
 
 ## 6. 완료 조건 — 다섯 개 모두 통과
 

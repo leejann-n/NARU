@@ -85,6 +85,11 @@
 - 대안과 버린 이유: `success` 값을 그대로 두고 3:1 기준을 느슨하게 적용 → 라이트 바탕에서 완료 체크가 흐려짐. 푸시 알림 포함 → 범위 · 개인정보 부담이 큼.
 - 확인: Unit(Q-01 대비, 보상 키) · Integration(R-03 · R-05) · 체크리스트 보안 항목
 
+## ADR-015 P0 환경 결정
+- 날짜: 2026-12-09 · 상태: 채택
+- 결정: (1) 웹 출력은 `web.output: "single"`(SPA) — 정적 서버 하나로 E2E, 서버 렌더링 불필요. (2) Supabase CLI는 전역 설치 대신 `supabase` devDependency + `npx supabase`(settings.json 허용 목록과 일치). (3) 라우트는 루트 `app/`, 코드는 `src/` (템플릿의 `src/app`은 쓰지 않음). (4) 주 시작은 월요일 — `kstWeekStart`는 'YYYY-MM-DD' 문자열 반환. (5) ESLint는 `no-restricted-syntax`(hex) · `no-restricted-imports`(GradientHeader)로 구현, 별도 플러그인 없음.
+- 대안과 버린 이유: 서버 출력 → 배포 복잡도 증가 / 전역 CLI → 버전 불일치.
+
 ---
 ## 템플릿
 ```
@@ -96,8 +101,3 @@
 - 대안과 버린 이유:
 - 확인:
 ```
-
-## ADR-015 P0 환경 결정
-- 날짜: 2026-12-09 · 상태: 채택
-- 결정: (1) 웹 출력은 `web.output: "single"`(SPA) — 정적 서버 하나로 E2E, 서버 렌더링 불필요. (2) Supabase CLI는 전역 설치 대신 `supabase` devDependency + `npx supabase`(settings.json 허용 목록과 일치). (3) 라우트는 루트 `app/`, 코드는 `src/` (템플릿의 `src/app`은 쓰지 않음). (4) 주 시작은 월요일 — `kstWeekStart`는 'YYYY-MM-DD' 문자열 반환. (5) ESLint는 `no-restricted-syntax`(hex) · `no-restricted-imports`(GradientHeader)로 구현, 별도 플러그인 없음.
-- 대안과 버린 이유: 서버 출력 → 배포 복잡도 증가 / 전역 CLI → 버전 불일치.
