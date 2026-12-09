@@ -6,7 +6,7 @@ const PORT = 8081;
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
-  workers: 1,
+  workers: 2,
   expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
@@ -17,8 +17,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `npx serve dist -s -l ${PORT}`,
-    url: `http://localhost:${PORT}`,
+    command: `npx serve dist -s --no-compression -l ${PORT}`,
+    url: `http://localhost:${PORT}/index.html`,   // 정적 파일이 실제로 서빙될 때까지 기다린다
     reuseExistingServer: true,
     timeout: 60_000,
   },
