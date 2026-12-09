@@ -1,0 +1,22 @@
+{
+  "description": "추천 가림(X3) · 친구 신청 비용(X4) · AI 일일 상한(AI4). SQL도 같은 표를 읽는다.",
+  "recommendationBlurred": [
+    { "position": 1, "unlockedBatches": 0, "expected": false },
+    { "position": 10, "unlockedBatches": 0, "expected": false },
+    { "position": 11, "unlockedBatches": 0, "expected": true },
+    { "position": 11, "unlockedBatches": 1, "expected": false },
+    { "position": 15, "unlockedBatches": 1, "expected": false },
+    { "position": 16, "unlockedBatches": 1, "expected": true }
+  ],
+  "friendRequestCost": [
+    { "sentToday": 0, "expected": 0 },
+    { "sentToday": 2, "expected": 0 },
+    { "sentToday": 3, "expected": 5 },
+    { "sentToday": 7, "expected": 5 }
+  ],
+  "aiUsage": [
+    { "usedToday": 59, "cached": false, "expectedAllowed": true, "expectedCounts": true },
+    { "usedToday": 60, "cached": false, "expectedAllowed": false, "expectedCounts": true },
+    { "usedToday": 60, "cached": true, "expectedAllowed": true, "expectedCounts": false }
+  ]
+}

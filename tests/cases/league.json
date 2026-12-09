@@ -1,0 +1,18 @@
+{
+  "description": "동점 순위(G-04) · 국가 합계(G-06/G-07). SQL league_board / country_totals_v도 같은 표를 읽는다.",
+  "rank": [
+    { "name": "동점 3명은 같은 순위, 다음은 건너뜀", "xp": [100, 90, 90, 90, 50], "expectedRanks": [1, 2, 2, 2, 5] },
+    { "name": "1, 2, 2, 4", "xp": [30, 20, 20, 10], "expectedRanks": [1, 2, 2, 4] },
+    { "name": "전원 0점이면 모두 1위", "xp": [0, 0, 0], "expectedRanks": [1, 1, 1] }
+  ],
+  "countryTotals": [
+    { "name": "데모와 비표시는 합계에서 제외", "entries": [
+      { "country": "KR", "xp": 100, "isDemo": false, "hidden": false },
+      { "country": "KR", "xp": 999, "isDemo": true, "hidden": false },
+      { "country": "KR", "xp": 50, "isDemo": false, "hidden": true },
+      { "country": "JP", "xp": 70, "isDemo": false, "hidden": false } ], "expected": { "KR": 100, "JP": 70 } },
+    { "name": "데모만 있는 국가는 0", "entries": [
+      { "country": "KR", "xp": 40, "isDemo": false, "hidden": false },
+      { "country": "JP", "xp": 500, "isDemo": true, "hidden": false } ], "expected": { "KR": 40, "JP": 0 } }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "canInteract(a, b) = 같은 그룹 AND 차단 아님(양방향) AND 둘 다 active/restricted. SQL naru_can_interact도 같은 표를 읽는다.",
+  "cases": [
+    { "name": "성인-성인 active", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [], "expected": true },
+    { "name": "미성년-미성년 active", "a": { "id": "a", "cohort": "minor", "status": "active" }, "b": { "id": "b", "cohort": "minor", "status": "active" }, "blocks": [], "expected": true },
+    { "name": "미성년-성인 → 불가", "a": { "id": "a", "cohort": "minor", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [], "expected": false },
+    { "name": "성인-미성년 → 불가(순서 무관)", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "minor", "status": "active" }, "blocks": [], "expected": false },
+    { "name": "a가 b를 차단 → 불가", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [["a", "b"]], "expected": false },
+    { "name": "b가 a를 차단 → 불가(양방향)", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [["b", "a"]], "expected": false },
+    { "name": "restricted는 통과", "a": { "id": "a", "cohort": "adult", "status": "restricted" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [], "expected": true },
+    { "name": "suspended는 실패", "a": { "id": "a", "cohort": "adult", "status": "suspended" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [], "expected": false },
+    { "name": "상대가 banned → 실패", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "banned" }, "blocks": [], "expected": false },
+    { "name": "다른 사람의 차단은 무관", "a": { "id": "a", "cohort": "adult", "status": "active" }, "b": { "id": "b", "cohort": "adult", "status": "active" }, "blocks": [["c", "a"], ["b", "c"]], "expected": true }
+  ]
+}

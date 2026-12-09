@@ -1,0 +1,16 @@
+{
+  "description": "decideGrant 케이스표. SQL grant_reward도 같은 표를 읽는다. 토큰 일일 획득 상한 50(R2), 잔액 음수 불가(R4), 중복 키 1회(R1), 정지 계정 거부(R6).",
+  "cases": [
+    { "name": "상한 48에서 +5 → +2만 지급(capped)", "currency": "token", "amount": 5, "status": "active", "earnedToday": 48, "balance": 20, "duplicate": false, "expected": { "outcome": "capped", "applied": 2 } },
+    { "name": "상한 50이면 +5는 0 지급(capped)", "currency": "token", "amount": 5, "status": "active", "earnedToday": 50, "balance": 20, "duplicate": false, "expected": { "outcome": "capped", "applied": 0 } },
+    { "name": "상한 45에서 +5는 전액", "currency": "token", "amount": 5, "status": "active", "earnedToday": 45, "balance": 20, "duplicate": false, "expected": { "outcome": "granted", "applied": 5 } },
+    { "name": "잔액 4에서 −5 → 부족", "currency": "token", "amount": -5, "status": "active", "earnedToday": 0, "balance": 4, "duplicate": false, "expected": { "outcome": "insufficient", "applied": 0 } },
+    { "name": "잔액 5에서 −5 → 가능(0이 됨)", "currency": "token", "amount": -5, "status": "active", "earnedToday": 0, "balance": 5, "duplicate": false, "expected": { "outcome": "granted", "applied": -5 } },
+    { "name": "같은 키 재지급 → 중복", "currency": "token", "amount": 5, "status": "active", "earnedToday": 0, "balance": 0, "duplicate": true, "expected": { "outcome": "duplicate", "applied": 0 } },
+    { "name": "정지 계정은 지급 거부", "currency": "token", "amount": 5, "status": "suspended", "earnedToday": 0, "balance": 0, "duplicate": false, "expected": { "outcome": "rejected_account", "applied": 0 } },
+    { "name": "정지 계정은 차감도 거부", "currency": "token", "amount": -5, "status": "banned", "earnedToday": 0, "balance": 100, "duplicate": false, "expected": { "outcome": "rejected_account", "applied": 0 } },
+    { "name": "restricted는 지급 가능", "currency": "token", "amount": 3, "status": "restricted", "earnedToday": 0, "balance": 0, "duplicate": false, "expected": { "outcome": "granted", "applied": 3 } },
+    { "name": "XP는 토큰 상한과 무관", "currency": "xp", "amount": 30, "status": "active", "earnedToday": 50, "balance": 0, "duplicate": false, "expected": { "outcome": "granted", "applied": 30 } },
+    { "name": "RP 감점은 잔액이 모자라도 전액 반영(신고 삭제 확정 −10)", "currency": "rp", "amount": -10, "status": "active", "earnedToday": 0, "balance": 0, "duplicate": false, "expected": { "outcome": "granted", "applied": -10 } }
+  ]
+}

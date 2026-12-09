@@ -41,3 +41,11 @@ export function ageOn(birthDate: DateString, now: Date = new Date()): number {
   if (mo < bm || (mo === bm && d < bd)) age -= 1;
   return age;
 }
+
+/** 'YYYY-MM-DD'에 일수를 더한다(음수 가능). 시간대와 무관한 달력 계산. */
+export function addDays(date: DateString, days: number): DateString {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) throw new Error(`invalid date: ${date}`);
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + days * 24 * 60 * 60 * 1000;
+  return format(new Date(t));
+}
