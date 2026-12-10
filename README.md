@@ -1,11 +1,31 @@
-# NARU (나르 · なる)
+<div align="center">
 
-> 소리 내어 말하면, 원어민이 평가해 주는 한일 언어교환 앱.
-> 「話せるように、なる。」
+# NARU · 나르 · なる
 
-**🔗 웹 데모: https://naruuu.netlify.app** (모의 서버 모드 · 모든 사람과 데이터는 데모예요)
+**소리 내어 말하면, 원어민이 평가해 주는 한일 언어교환 앱**
+「話せるように、なる。」
+
+[![웹 데모 열기](https://img.shields.io/badge/%F0%9F%9A%80_%EC%9B%B9_%EB%8D%B0%EB%AA%A8_%EC%97%B4%EA%B8%B0-naruuu.netlify.app-1c1c1c?style=for-the-badge)](https://naruuu.netlify.app)
+
+![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ecf8e?logo=supabase&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-542_passing-2da44e)
+
+</div>
+
+> 데모는 **모의 서버 모드**로 동작해요. 모든 사람과 데이터는 데모이고, 데이터는 내 브라우저에만 남아요.
 
 말은 직접 해 봐야 늡니다. NARU에서는 오늘의 한 문장을 소리 내어 녹음하면 상대 언어의 원어민이 발음 · 자연스러움을 평가해 주고, 나도 반대 언어를 배우는 사람의 말을 평가하며 토큰을 모읍니다.
+
+## 스크린샷
+
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <a href="docs/images/01-login.png"><img src="docs/images/01-login.png" width="190" alt="로그인"></a><br><sub>로그인</sub> | <a href="docs/images/02-home.png"><img src="docs/images/02-home.png" width="190" alt="홈"></a><br><sub>홈</sub> | <a href="docs/images/03-daily-record.png"><img src="docs/images/03-daily-record.png" width="190" alt="오늘의 한 문장 녹음"></a><br><sub>오늘의 한 문장 녹음</sub> | <a href="docs/images/04-results.png"><img src="docs/images/04-results.png" width="190" alt="평가 결과"></a><br><sub>평가 결과</sub> |
+| <a href="docs/images/05-mission.png"><img src="docs/images/05-mission.png" width="190" alt="학습 미션"></a><br><sub>학습 미션</sub> | <a href="docs/images/06-exchange.png"><img src="docs/images/06-exchange.png" width="190" alt="교류 추천"></a><br><sub>교류 추천</sub> | <a href="docs/images/07-chat.png"><img src="docs/images/07-chat.png" width="190" alt="친구 채팅"></a><br><sub>친구 채팅</sub> | <a href="docs/images/08-ai-character.png"><img src="docs/images/08-ai-character.png" width="190" alt="AI 캐릭터"></a><br><sub>AI 캐릭터</sub> |
+| <a href="docs/images/09-league.png"><img src="docs/images/09-league.png" width="190" alt="리그"></a><br><sub>리그</sub> | <a href="docs/images/10-home-dark.png"><img src="docs/images/10-home-dark.png" width="190" alt="다크 모드 홈"></a><br><sub>다크 모드 홈</sub> | <a href="docs/images/11-home-ja.png"><img src="docs/images/11-home-ja.png" width="190" alt="일본어 홈"></a><br><sub>일본어 홈</sub> |   |
 
 ## 데모 사용법
 
@@ -27,14 +47,15 @@
 
 ## 핵심 기능
 
-- **오늘의 한 문장** — 음성 동의 → 녹음 → 공개 범위 선택 → 평가 요청 → 항목별 점수 · 코멘트 · 감사
-- **평가하기** — 반대 언어 원어민으로서 평가하고 토큰 · XP 획득
-- **학습** — 상황별 · 관심사별 미션, 표현 고르기 · 직접 쓰기 · 말로 답하기, 신조어(원어민 확인 표시)
-- **교류** — 추천 친구 · 친구 신청 · 매칭 · 텍스트 채팅(AI 번역 보기) · AI 캐릭터 · 커뮤니티 · 원어민에게 물어보기
-- **리그** — 주간 리그 · 국가 합계, 활동 점수 기반 순위
-- **보상** — 토큰 · XP · RP 원장, 7일 연속 보상 (현금화 · 거래 불가)
-- **신고 · 관리** — 신고 시트, 관리자 대기열, 정지 · 이의 제기, 차단 목록, 계정 삭제
-- 한국어 / 일본어 UI, 라이트 / 다크 테마
+| | |
+|---|---|
+| 🎙 **오늘의 한 문장** | 음성 동의 → 녹음 → 공개 범위 선택 → 평가 요청 → 항목별 점수 · 코멘트 · 감사 |
+| 📚 **상황 학습** | 상황별 · 관심사별 미션, 표현 고르기 · 직접 쓰기 · 말로 답하기, 신조어(원어민 확인 표시) |
+| 🤝 **교류** | 추천 친구 · 친구 신청 · 매칭 · 텍스트 채팅(AI 번역 보기) · AI 캐릭터 · 원어민에게 물어보기 |
+| 🏆 **리그** | 주간 리그 · 국가 합계, 활동 점수 기반 순위 |
+| 🪙 **보상** | 토큰 · XP · RP 원장, 7일 연속 보상 (현금화 · 거래 불가) |
+
+그 밖에 신고 시트 · 관리자 대기열 · 정지와 이의 제기 · 차단 목록 · 계정 삭제, 한국어 / 일본어 UI, 라이트 / 다크 테마를 지원합니다.
 
 ## 안전 설계
 
@@ -44,6 +65,33 @@
 - **AI 표시** — AI가 만든 텍스트는 항상 `AiContent`로 렌더링되어 배지(AI 캐릭터 · AI 예시 · AI 교정 · AI 번역 · AI 초안)가 붙습니다. AI는 원어민처럼 보이지 않으며 음성 평가 · 추천 · 리그에 나오지 않습니다.
 - **서버가 최종 판정** — 토큰 · 한도 · 차단 · 권한은 Postgres RPC + RLS에서 재검사합니다 (모든 public 테이블 RLS on, 보상 지급은 내부 함수 `grant_reward` 하나뿐).
 
+## 아키텍처
+
+"규칙은 한 곳에, 테스트로 지킨다." 화면은 얇게 두고, 모든 규칙은 순수 TypeScript(`src/core`)에 모았습니다. 같은 규칙을 SQL 쪽에서도 다시 검사하고, 두 쪽이 같은 케이스표(`tests/cases/*.json`)를 읽습니다.
+
+```mermaid
+flowchart LR
+    UI["app/ 화면<br/>expo-router"] --> F["src/features/*<br/>화면 로직"]
+    F --> CORE["src/core<br/>순수 규칙 · constants.ts"]
+    F --> API{"API 계층"}
+    API -- "모의 서버 모드<br/>EXPO_PUBLIC_NARU_MOCK=1" --> MOCK["mockApi · 모의 세상<br/>브라우저 저장소"]
+    API -- "실서버 모드" --> RPC["Supabase<br/>RPC · RLS · Storage · Auth"]
+    RPC --> PG[("Postgres<br/>naru_can_interact · grant_reward")]
+    RPC --> EDGE["Edge Functions<br/>Claude API 호출"]
+    CASES[["tests/cases/*.json<br/>같은 케이스표"]] -.-> CORE
+    CASES -.-> PG
+```
+
+## 품질
+
+| 종류 | 개수 | 도구 |
+|---|---:|---|
+| Unit | **300** | `node:test` |
+| Integration | **199** | `node:test` + 로컬 Postgres (RLS · RPC · 케이스표) |
+| E2E | **43** | Playwright (웹 빌드, 375×812) |
+
+완료 조건은 아래 5개가 모두 통과하는 것입니다: `typecheck` · `lint` · `test` · `export:web` · `e2e`.
+
 ## 기술 스택
 
 - 앱: Expo (expo-router) · React Native · TypeScript strict — iOS · Android · 웹 한 코드
@@ -52,6 +100,22 @@
 - 서버: Supabase — Postgres · RLS · RPC · Storage · Auth · Realtime · Edge Functions · pg_cron
 - AI: Claude API (Edge Function에서만 호출, 데모는 대본 응답)
 - 테스트: `node:test` (Unit · Integration) · Playwright (E2E)
+
+## 프로젝트 구조
+
+```
+app/                  expo-router 화면 — (auth) (onboarding) (tabs: 홈 학습 교류 마이) league notifications admin suspended
+src/core/             순수 규칙 + constants.ts (UI · 네트워크 없음, Unit 테스트 대상)
+src/features/<영역>/   auth consent home notifications learn daily reward exchange ai league safety admin
+src/ui/               tokens.ts · 공통 컴포넌트
+src/i18n/             ko.json · ja.json
+src/lib/              supabase · audio · time(KST) · haptics
+supabase/             migrations · functions(Edge) · seed.sql
+legal/                약관 · 개인정보처리방침 초안 (ko/ja)
+tests/                unit · integration · cases(TS · SQL 공용 케이스표)
+e2e/                  Playwright
+docs/                 PRD · SPEC · RULES · DATA_MODEL · DESIGN · DECISIONS · …
+```
 
 ## 로컬 실행
 
@@ -84,6 +148,19 @@ echo "/* /index.html 200" > dist/_redirects              # SPA 새로고침 대�
 
 `dist/` 폴더를 Netlify Drop(https://app.netlify.com/drop)에 끌어다 놓으면 배포됩니다.
 
+## 다음 할 일
+
+- [ ] 실서버(Supabase) 화면 연결 — 지금 화면은 모의 세상에 연결되어 있고, RPC · RLS · 테스트는 이미 있음
+- [ ] 실제 소셜 로그인 (Google · Apple)
+- [ ] 실제 Claude API 연결 (Edge Function은 작성됨, 키가 없으면 503)
+- [ ] 앱 빌드 (EAS build · iOS · Android)
+
 ## 문서
 
-`docs/` — PRD · SPEC · RULES · DATA_MODEL · DESIGN · DECISIONS · CHECKLIST · PROGRESS. 모든 숫자 · 도메인 규칙은 `docs/RULES.md` → `src/core/constants.ts` 한 곳에 있습니다.
+| 문서 | 내용 |
+|---|---|
+| [`docs/PRD.md`](docs/PRD.md) | 왜 · 누구 · 목표 / 비목표 |
+| [`docs/SPEC.md`](docs/SPEC.md) | 기능 62개 · 수용 기준 |
+| [`docs/RULES.md`](docs/RULES.md) | 모든 숫자 · 도메인 규칙 (코드는 `src/core/constants.ts` 한 곳) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 설계 결정(ADR) |
+| [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/PROGRESS.md`](docs/PROGRESS.md) | 데이터 모델 · 디자인 시스템 · 진행 상황 |
