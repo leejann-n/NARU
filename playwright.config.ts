@@ -7,7 +7,7 @@ const PORT = Number(process.env.E2E_PORT ?? 8091);
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
-  workers: 2,
+  workers: 1,
   expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
