@@ -144,3 +144,5 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
 2026-12-10 · 디자인 남은 4건 · 신조어 대표 카드 1개만 다크 · 생년 휠 선택 띠 3열 통합 · 정지 화면 칩 줄바꿈 확인(코드 변경 없음, 스크롤 끝에서 잘리지 않음) · 토스트 표시 중 Screen 스크롤 끝 여백 +토스트 높이. 검사 5개 통과(test 499 · e2e 43).
 
 2026-12-10 · P12 완료(모의 모드 웹 데모) · 검사 5개 통과(typecheck · lint · test 499 · export:web · e2e 43 통과/12 skip, 워커 1개) · `EXPO_PUBLIC_NARU_MOCK=1`로 dist 빌드 + `_redirects`(`/* /index.html 200`) · 보안 점검: dist에 service_role · 키(JWT) · .env · 음성 파일 없음, Git 추적 .env*는 .env.example(값 비어 있음)뿐 · README 정리 · 배포는 Netlify Drop에 dist를 끌어다 놓기. 이월: 실서버(supabaseApi) 화면 연결 · EAS 앱 빌드 · 실제 소셜 로그인 · 실제 Claude API · P12 원안의 전체 화면 3사이즈 디자인 검수 · CHECKLIST 경로 채우기 · eas.json · purge-demo.sql(6시간 모드에서 미룸).
+
+2026-12-10 · P12 배포 · 웹 데모(모의 서버 모드)를 Netlify Drop으로 배포 → https://naruuu.netlify.app · 남은 일: 배포 후 확인 체크리스트(녹음 · 계정 전환 · 새로고침 · 일본어)를 배포 주소에서 직접 확인
