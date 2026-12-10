@@ -110,8 +110,11 @@ export const supabaseApi: AppApi = {
     const { error } = await getSupabase().rpc('record_consent', { p_kind: kind, p_version: version });
     if (error) fail(error);
   },
-  async withdrawConsent(kind) {
-    const { error } = await getSupabase().rpc('withdraw_consent', { p_kind: kind });
+  async withdrawConsent(kind, recordings) {
+    const { data, error } = await getSupabase().rpc('withdraw_consent', { p_kind: kind, p_recordings: recordings });
+    // 'delete'면 서버가 DB 행을 지우고 파일 경로를 돌려준다 → Storage에서 파일을 지운다(recordings_delete_own).
+    const paths = (data as { deleted_paths?: string[] } | null)?.deleted_paths ?? [];
+    if (!error && paths.length) await getSupabase().storage.from('recordings').remove(paths);
     if (error) fail(error);
   },
   async exportMyData() {

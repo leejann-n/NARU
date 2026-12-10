@@ -44,7 +44,7 @@ export default function Consent() {
   };
 
   return (
-    <Screen testID="screen-consent" title={t('consent.title')} contentStyle={styles.body}>
+    <Screen testID="screen-consent" title={t('consent.title')} contentStyle={styles.body} footer={<Button testID="consent-next" label={t('consent.next')} fullWidth disabled={!requiredOk || versions === null} onPress={next} />}>
       <TopBar onBack={() => void signOut()} right={<LangToggle />} />
       <Text variant="body" color="inkMuted">{t('consent.subtitle')}</Text>
       {failed ? (
@@ -72,7 +72,6 @@ export default function Consent() {
         </View>
       )}
       <Text variant="caption" color="inkMuted">{t('consent.draftNotice')}</Text>
-      <Button testID="consent-next" label={t('consent.next')} fullWidth disabled={!requiredOk || versions === null} onPress={next} />
       <LegalSheet kind={viewing} title={t((ITEMS.find((i) => i.kind === viewing)?.key ?? 'consent.terms') as TKey)} onClose={() => setViewing(null)} />
     </Screen>
   );

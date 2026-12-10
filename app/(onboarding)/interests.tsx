@@ -51,7 +51,7 @@ export default function ProfileStep2() {
   };
 
   return (
-    <Screen testID="screen-interests" title={t('interests.title')} contentStyle={styles.body}>
+    <Screen testID="screen-interests" title={t('interests.title')} contentStyle={styles.body} footer={<Button testID="interests-finish" label={t('interests.finish')} fullWidth disabled={!v.ok} loading={busy} onPress={() => void finish()} />}>
       <TopBar onBack={() => router.back()} />
       <StepBar step={2} />
       <Text variant="body" color="inkMuted">{t('interests.body')}</Text>
@@ -73,7 +73,6 @@ export default function ProfileStep2() {
       </View>
 
       {error ? <Text variant="caption" color="dangerText" accessibilityRole="alert" testID="interests-error">{error}</Text> : null}
-      <Button testID="interests-finish" label={t('interests.finish')} fullWidth disabled={!v.ok} loading={busy} onPress={() => void finish()} />
     </Screen>
   );
 }

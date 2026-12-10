@@ -80,7 +80,7 @@ export default function ProfileStep1() {
   const learning = native ? learningLanguageFor(native) : null;
 
   return (
-    <Screen testID="screen-profile" title={t('profile.hello')} contentStyle={styles.body}>
+    <Screen testID="screen-profile" title={t('profile.hello')} contentStyle={styles.body} footer={<Button testID="profile-next" label={t('profile.next')} fullWidth disabled={!canNext} onPress={next} />}>
       <TopBar onBack={() => void signOut()} right={<LangToggle />} />
       <StepBar step={1} />
 
@@ -165,7 +165,6 @@ export default function ProfileStep1() {
         </View>
       </Group>
 
-      <Button testID="profile-next" label={t('profile.next')} fullWidth disabled={!canNext} onPress={next} />
     </Screen>
   );
 }

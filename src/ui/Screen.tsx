@@ -11,6 +11,8 @@ import { useTheme } from './theme';
 import { layout, space } from './tokens';
 
 export interface ScreenProps {
+  /** 하단 고정 CTA(안전 영역 포함). 스크롤 밖에 붙어 있어 주 버튼이 밀려나지 않는다. */
+  footer?: ReactNode;
   /** 주면 제목 줄 왼쪽에 뒤로가기를 넣는다(한 줄 헤더). */
   onBack?: () => void;
   /** 큰 제목 (title1) */
@@ -28,7 +30,7 @@ export interface ScreenProps {
 }
 
 /** 안전 영역 · 스크롤 · 당겨서 새로고침 · 큰 제목. 좌우 여백 20, 섹션 간격 32. 내용은 fade-up 8px. */
-export function Screen({ onBack, title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
+export function Screen({ footer, onBack, title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
   const { c, t } = useTheme();
   const demo = useIsDemo();
   const insets = useSafeAreaInsets();
@@ -41,7 +43,10 @@ export function Screen({ onBack, title, headerRight, scroll = true, refreshing, 
       {headerRight}
     </View>
   ) : null;
-  const pad = { paddingTop: insets.top + space[3], paddingBottom: (tabs ? space[6] : insets.bottom) + space[8] };
+  const pad = { paddingTop: insets.top + space[3], paddingBottom: footer ? space[6] : (tabs ? space[6] : insets.bottom) + space[8] };
+  const bar = footer ? (
+    <View style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
+  ) : null;
   const body = (
     <FadeUp style={[styles.body, contentStyle]}>
       {demo ? (
@@ -55,12 +60,16 @@ export function Screen({ onBack, title, headerRight, scroll = true, refreshing, 
   );
   if (!scroll) {
     return (
-      <View testID={testID} style={[styles.root, { backgroundColor: c.paper }, pad]}>
-        {body}
+      <View style={styles.root}>
+        <View testID={testID} style={[styles.root, { backgroundColor: c.paper }, pad]}>
+          {body}
+        </View>
+        {bar}
       </View>
     );
   }
   return (
+    <View style={[styles.root, { backgroundColor: c.paper }]}>
     <ScrollView
       testID={testID}
       style={[styles.root, { backgroundColor: c.paper }]}
@@ -71,6 +80,8 @@ export function Screen({ onBack, title, headerRight, scroll = true, refreshing, 
     >
       {body}
     </ScrollView>
+    {bar}
+    </View>
   );
 }
 
@@ -90,6 +101,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  footer: { paddingHorizontal: layout.screenX, paddingTop: space[3], borderTopWidth: 1, gap: space[2] },
   body: { paddingHorizontal: layout.screenX, gap: layout.section },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   title: { flex: 1 },

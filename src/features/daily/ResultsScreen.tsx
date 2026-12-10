@@ -60,8 +60,8 @@ export function ResultsScreen() {
                       testID="rec-play"
                       accessibilityRole="button"
                       accessibilityLabel={t('daily.playMine')}
-                      onPress={() => {
-                        const uri = getAudio(r.id);
+                      onPress={async () => {
+                        const uri = await getAudio(r.id);
                         if (!uri) return toast.show(t('results.noAudio'));
                         stopPlayback();
                         playUri(uri);
@@ -72,7 +72,7 @@ export function ResultsScreen() {
                       <Text variant="callout">{t('audio.play')}</Text>
                       <Text variant="caption" color="inkMuted">{`${r.seconds.toFixed(1)}s`}</Text>
                     </PressableScale>
-                    <Text variant="caption" color="inkMuted" testID="rec-visibility">{t('results.vis', { v: t(`daily.vis.${r.visibility}` as TKey) })}</Text>
+                    <Text variant="caption" color="inkMuted" testID="rec-visibility">{r.ownerOnly ? t('results.ownerOnly') : t('results.vis', { v: t(`daily.vis.${r.visibility}` as TKey) })}</Text>
                   </View>
                   {avg ? <ScoreBars items={EVAL_CRITERIA.map((k) => ({ label: t(`crit.${k}` as TKey), score: avg.byCriterion[k] }))} /> : null}
                   {r.evaluations.map((e) => (

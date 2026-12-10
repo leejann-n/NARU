@@ -76,7 +76,27 @@ export function EvaluateScreen() {
   const complete = EVAL_CRITERIA.every((k) => scores[k] !== undefined);
 
   return (
-    <Screen testID="screen-evaluate" title={t('eval.title')} onBack={() => router.back()}>
+    <Screen testID="screen-evaluate" title={t('eval.title')} onBack={() => router.back()} footer={
+      <>
+      <Button
+          testID="eval-submit"
+          label={t('eval.submit')}
+          fullWidth
+          onPress={() => {
+            if (!complete) return setShowNeed(true);
+            guard('evaluate', () => {
+              try {
+                submitEvaluation(me.uid, ev, item, { scores, good, improve });
+                haptics.success();
+                setSent(true);
+              } catch {
+                toast.show(t('daily.error'));
+              }
+            });
+          }}
+        />
+      </>
+    }>
       <Card large testID="eval-card">
         <View style={styles.row}>
           <Badge kind="flag" label={item.person.country === 'kr' ? 'KR' : 'JP'} />
@@ -99,23 +119,6 @@ export function EvaluateScreen() {
       <TextField testID="eval-improve" label={t('eval.improve')} placeholder={t('eval.improvePh')} value={improve} onChangeText={(v) => setImprove(Array.from(v).slice(0, EVAL_COMMENT_MAX).join(''))} multiline />
       {showNeed && !complete ? <Text testID="eval-need" variant="callout" color="dangerText">{t('eval.need')}</Text> : null}
       <Text variant="caption" color="inkMuted" align="center">{t('eval.rewardNote')}</Text>
-      <Button
-        testID="eval-submit"
-        label={t('eval.submit')}
-        fullWidth
-        onPress={() => {
-          if (!complete) return setShowNeed(true);
-          guard('evaluate', () => {
-            try {
-              submitEvaluation(me.uid, ev, item, { scores, good, improve });
-              haptics.success();
-              setSent(true);
-            } catch {
-              toast.show(t('daily.error'));
-            }
-          });
-        }}
-      />
       <Button testID="eval-report" variant="ghost" icon={Flag} label={t('eval.report')} onPress={() => toast.show(t('eval.report'))} />
     </Screen>
   );

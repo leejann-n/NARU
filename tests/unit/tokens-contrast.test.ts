@@ -74,12 +74,13 @@ test('토큰: 6색 기본값은 기획서 고정값', () => {
 test('토큰: 타이포 7단계 크기/행간/굵기', () => {
   assert.deepEqual(Object.keys(textStyles), ['display', 'title1', 'title2', 'body', 'callout', 'caption', 'micro']);
   assert.deepEqual([textStyles.display.size, textStyles.display.lineHeight, textStyles.display.weight], [34, 40, 800]);
-  assert.deepEqual([textStyles.body.size, textStyles.body.lineHeight, textStyles.body.weight], [16, 24, 500]);
+  assert.deepEqual([textStyles.body.size, textStyles.body.lineHeight, textStyles.body.weight], [16, 24, 400]);
   assert.equal(textStyles.micro.tracking, 0.02);
 });
 
-test('토큰: 폰트 이름은 굵기 4종 × 한국어/일본어', () => {
-  assert.deepEqual(FONT_WEIGHTS, [500, 600, 700, 800]);
+test('토큰: 폰트 이름은 굵기 5종 × 한국어/일본어', () => {
+  assert.deepEqual(FONT_WEIGHTS, [400, 500, 600, 700, 800]);
+  assert.equal(fontFamily('ko', 400), 'Pretendard-Regular');
   assert.equal(fontFamily('ko', 800), 'Pretendard-ExtraBold');
   assert.equal(fontFamily('ja', 600), 'PretendardJP-SemiBold');
 });

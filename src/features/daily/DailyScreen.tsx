@@ -137,8 +137,27 @@ export function DailyScreen() {
     });
   };
 
+  const footer = !hasVoice ? (
+    <>
+<Button
+  testID="voice-agree"
+  label={t('voice.agree')}
+  fullWidth
+  onPress={() =>
+    guard('record', async () => {
+      await api.recordConsent(VOICE_CONSENT, consents.data!.versions[VOICE_CONSENT] ?? 1);
+      consents.reload();
+    })
+  }
+/>
+      <Button testID="voice-later" variant="ghost" label={t('voice.later')} fullWidth onPress={() => router.back()} />
+    </>
+  ) : phase === 'recorded' ? (
+    <Button testID="record-submit" label={t('daily.submit')} fullWidth loading={busy} onPress={submit} />
+  ) : undefined;
+
   return (
-    <Screen testID="screen-daily">
+    <Screen testID="screen-daily" footer={footer}>
       <TopBar onBack={() => router.back()} right={<Button testID="daily-results-link" variant="ghost" label={t('home.results')} onPress={() => router.push('/daily/results')} />} />
       <Section title={t('daily.title')}>
         <Text variant="display" lang={sentence.language} testID="daily-sentence">{sentence.text}</Text>
@@ -164,18 +183,6 @@ export function DailyScreen() {
           {(['voice.l1', 'voice.l2', 'voice.l3', 'voice.l4'] as const).map((k) => (
             <Text key={k} variant="body" color="inkMuted">{`• ${t(k)}`}</Text>
           ))}
-          <Button
-            testID="voice-agree"
-            label={t('voice.agree')}
-            fullWidth
-            onPress={() =>
-              guard('record', async () => {
-                await api.recordConsent(VOICE_CONSENT, consents.data!.versions[VOICE_CONSENT] ?? 1);
-                consents.reload();
-              })
-            }
-          />
-          <Button testID="voice-later" variant="ghost" label={t('voice.later')} fullWidth onPress={() => router.back()} />
         </Card>
       ) : (
         <View style={styles.recorder}>
@@ -227,7 +234,6 @@ export function DailyScreen() {
                   { value: 'all_learners', label: t('daily.vis.all_learners') },
                 ]}
               />
-              <Button testID="record-submit" label={t('daily.submit')} fullWidth loading={busy} onPress={submit} />
               <Text variant="caption" color="inkMuted" align="center">{t('daily.demoNote')}</Text>
             </View>
           )}

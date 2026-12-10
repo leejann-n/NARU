@@ -36,9 +36,9 @@ export default function TabsLayout() {
           options={{
             title: t(key),
             tabBarAccessibilityLabel: t(key),
-            tabBarIcon: ({ color, focused }) => <Icon size={icon.size} strokeWidth={focused ? 2.4 : icon.stroke} color={color} />,
+            tabBarIcon: ({ color, focused }) => <Icon size={icon.size + 2} strokeWidth={focused ? 2.4 : icon.stroke} color={color} />,
             tabBarLabel: ({ focused }) => (
-              <Text variant="micro" color={focused ? 'ink' : 'inkMuted'} weight={focused ? 800 : 600} accessibilityElementsHidden>
+              <Text variant="caption" color={focused ? 'ink' : 'inkMuted'} weight={focused ? 800 : 600} accessibilityElementsHidden>
                 {t(key)}
               </Text>
             ),

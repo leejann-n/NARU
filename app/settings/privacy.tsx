@@ -6,6 +6,7 @@ import { useSession } from '@/features/auth/session';
 import type { TKey } from '@/i18n';
 import { useAsync } from '@/lib/useAsync';
 import { Button } from '@/ui/Button';
+import { Sheet } from '@/ui/Sheet';
 import { ErrorState } from '@/ui/ErrorState';
 import { ListRow } from '@/ui/ListRow';
 import { Screen, Section } from '@/ui/Screen';
@@ -32,6 +33,7 @@ export default function Privacy() {
   const failed = q.failed;
   const load = q.reload;
   const [busy, setBusy] = useState(false);
+  const [askWithdraw, setAskWithdraw] = useState(false);
 
   const active = (kind: string) => items?.find((i) => i.kind === kind && i.withdrawn_at === null);
 
@@ -50,10 +52,11 @@ export default function Privacy() {
     }
   };
 
-  const withdrawVoice = async () => {
+  const withdrawVoice = async (choice: 'delete' | 'keep_private') => {
     setBusy(true);
+    setAskWithdraw(false);
     try {
-      await api.withdrawConsent('voice');
+      await api.withdrawConsent('voice', choice);
       load();
     } catch {
       toast?.show(t('settings.saveError'), 'info');
@@ -133,7 +136,7 @@ export default function Privacy() {
                   <Text variant="caption" color="inkMuted">{t('privacy.voiceNone')}</Text>
                 )}
               </View>
-              {active('voice') ? <Button testID="voice-withdraw" label={t('privacy.withdraw')} variant="secondary" disabled={busy} onPress={() => void withdrawVoice()} /> : null}
+              {active('voice') ? <Button testID="voice-withdraw" label={t('privacy.withdraw')} variant="secondary" disabled={busy} onPress={() => setAskWithdraw(true)} /> : null}
             </View>
           </Section>
 
@@ -144,6 +147,13 @@ export default function Privacy() {
           </Section>
         </>
       )}
+      <Sheet visible={askWithdraw} onClose={() => setAskWithdraw(false)} title={t('privacy.withdrawTitle')} testID="withdraw-sheet">
+        <Text variant="body" color="inkMuted">{t('privacy.withdrawBody')}</Text>
+        <Button testID="withdraw-delete" variant="danger" fullWidth label={t('privacy.withdrawDelete')} onPress={() => void withdrawVoice('delete')} />
+        <Button testID="withdraw-keep" variant="secondary" fullWidth label={t('privacy.withdrawKeep')} onPress={() => void withdrawVoice('keep_private')} />
+        <Text variant="caption" color="inkMuted">{t('privacy.withdrawKeepNote')}</Text>
+        <Button variant="ghost" fullWidth label={t('common.cancel')} onPress={() => setAskWithdraw(false)} />
+      </Sheet>
     </Screen>
   );
 }

@@ -5,12 +5,14 @@ import type { UiLocale } from './tokens';
 
 export const FONT_FILES: Record<UiLocale, Record<string, number>> = {
   ko: {
+    'Pretendard-Regular': require('../../assets/fonts/Pretendard-Regular.ttf'),
     'Pretendard-Medium': require('../../assets/fonts/Pretendard-Medium.ttf'),
     'Pretendard-SemiBold': require('../../assets/fonts/Pretendard-SemiBold.ttf'),
     'Pretendard-Bold': require('../../assets/fonts/Pretendard-Bold.ttf'),
     'Pretendard-ExtraBold': require('../../assets/fonts/Pretendard-ExtraBold.ttf'),
   },
   ja: {
+    'PretendardJP-Regular': require('../../assets/fonts/PretendardJP-Regular.ttf'),
     'PretendardJP-Medium': require('../../assets/fonts/PretendardJP-Medium.ttf'),
     'PretendardJP-SemiBold': require('../../assets/fonts/PretendardJP-SemiBold.ttf'),
     'PretendardJP-Bold': require('../../assets/fonts/PretendardJP-Bold.ttf'),

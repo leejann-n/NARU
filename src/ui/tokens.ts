@@ -87,7 +87,7 @@ export const shared = {
 } as const;
 
 // ── 타이포 ──────────────────────────────────────────────
-export type FontWeight = 500 | 600 | 700 | 800;
+export type FontWeight = 400 | 500 | 600 | 700 | 800;
 export type TextVariant = 'display' | 'title1' | 'title2' | 'body' | 'callout' | 'caption' | 'micro';
 
 interface TextSpec {
@@ -102,20 +102,20 @@ export const textStyles: Record<TextVariant, TextSpec> = {
   display: { size: 34, lineHeight: 40, weight: 800, tracking: -0.025 },
   title1: { size: 26, lineHeight: 32, weight: 700, tracking: -0.02 },
   title2: { size: 20, lineHeight: 26, weight: 700, tracking: -0.015 },
-  body: { size: 16, lineHeight: 24, weight: 500, tracking: -0.005 },
+  body: { size: 16, lineHeight: 24, weight: 400, tracking: -0.005 },
   callout: { size: 15, lineHeight: 22, weight: 600, tracking: -0.005 },
-  caption: { size: 13, lineHeight: 18, weight: 500, tracking: 0 },
+  caption: { size: 13, lineHeight: 18, weight: 400, tracking: 0 },
   micro: { size: 11, lineHeight: 14, weight: 600, tracking: 0.02 },
 };
 
-const WEIGHT_NAME: Record<FontWeight, string> = { 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' };
+const WEIGHT_NAME: Record<FontWeight, string> = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' };
 
 /** expo-font에 등록하는 이름과 같다. 일본어는 Pretendard JP. */
 export function fontFamily(locale: UiLocale, weight: FontWeight): string {
   return `${locale === 'ja' ? 'PretendardJP' : 'Pretendard'}-${WEIGHT_NAME[weight]}`;
 }
 
-export const FONT_WEIGHTS: readonly FontWeight[] = [500, 600, 700, 800];
+export const FONT_WEIGHTS: readonly FontWeight[] = [400, 500, 600, 700, 800];
 
 // ── 간격 · 모양 ─────────────────────────────────────────
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 14: 56 } as const;

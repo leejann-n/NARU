@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, Check, ChevronDown, ChevronRight, ChevronUp, Coins, Flame, Mic, Sparkles, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Check, ChevronDown, ChevronRight, ChevronUp, Coins, Flame, Mic, Sparkles, Users, type LucideIcon } from 'lucide-react-native';
 import { haptics } from '@/lib/haptics';
 import { kstDate } from '@/lib/time';
 import { AiBadge } from '@/ui/AiBadge';
@@ -76,7 +76,7 @@ export function UserHome() {
       }}
     >
       <View style={styles.top}>
-        <Text variant="callout" color="inkMuted" accessibilityRole="header" style={styles.flex}>{t('home.date', { m, d })}</Text>
+        <Text variant="caption" color="inkMuted" accessibilityRole="header" style={styles.flex}>{t('home.date', { m, d })}</Text>
         <View testID="token-pill" accessible accessibilityLabel={t('home.tokens', { n: s.tokens })} style={[styles.pill, { backgroundColor: c.surfaceSunken, borderColor: c.line }]}>
           <Coins size={16} strokeWidth={icon.stroke} color={c.token} />
           <Text variant="callout" weight={700}>{s.tokens}</Text>
@@ -115,8 +115,10 @@ export function UserHome() {
       </Card>
 
       <Section title={t('home.tasks', { done: s.done, total: s.total })}>
-        <TaskRow testID="task-daily" title={t('home.task.daily')} done={s.dailyDone} onPress={() => router.push('/daily')} />
-        <TaskRow testID="task-mission" title={t('home.task.mission', { title: missionTitle })} done={s.missionDone} onPress={() => router.push('/learn')} />
+        <Card style={styles.list}>
+          <TaskRow testID="task-daily" icon={Mic} title={t('home.task.daily')} done={s.dailyDone} onPress={() => router.push('/daily')} />
+          <TaskRow testID="task-mission" icon={BookOpen} last title={t('home.task.mission', { title: missionTitle })} done={s.missionDone} onPress={() => router.push('/learn')} />
+        </Card>
       </Section>
 
       <PressableScale testID="home-results" accessibilityRole="button" accessibilityLabel={t('home.results')} onPress={() => router.push('/daily/results')} style={[styles.task, { borderColor: c.line, backgroundColor: c.surface }]}>
@@ -159,14 +161,15 @@ export function UserHome() {
   );
 }
 
-function TaskRow({ title, done, onPress, testID }: { title: string; done: boolean; onPress: () => void; testID: string }) {
+function TaskRow({ title, done, onPress, testID, icon: Icon, last }: { title: string; done: boolean; onPress: () => void; testID: string; icon: LucideIcon; last?: boolean }) {
   const { c, t } = useTheme();
   return (
-    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={done ? `${title}, ${t('home.task.done')}` : title} onPress={onPress} style={[styles.task, { borderColor: c.line, backgroundColor: c.surface }]}>
+    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={done ? `${title}, ${t('home.task.done')}` : title} onPress={onPress} style={[styles.row, !last && { borderBottomWidth: 1, borderBottomColor: c.line }]}>
+      <Icon size={20} strokeWidth={icon.stroke} color={done ? c.inkMuted : c.ink} />
+      <Text variant="callout" style={styles.flex} color={done ? 'inkMuted' : 'ink'}>{title}</Text>
       <View style={[styles.check, done ? { backgroundColor: c.success, borderColor: c.success } : { borderColor: c.lineStrong }]}>
         {done ? <Check size={14} strokeWidth={3} color={c.primaryFg} /> : null}
       </View>
-      <Text variant="callout" style={styles.flex} color={done ? 'inkMuted' : 'ink'}>{title}</Text>
     </PressableScale>
   );
 }
@@ -181,6 +184,8 @@ const styles = StyleSheet.create({
   cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2], height: 52, borderRadius: radius.pill, marginTop: space[2] },
   rowGap: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   firstDone: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radius.card, marginTop: space[3] },
+  list: { padding: 0, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], minHeight: 60 },
   task: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radius.card, borderWidth: 1, minHeight: 56 },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   twoCol: { flexDirection: 'row', gap: space[3] },

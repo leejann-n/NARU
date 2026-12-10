@@ -63,19 +63,58 @@ test('(10) 음성 삭제: 확인 시트 → 삭제, 음성 동의 철회 시 내
   await expect(page.getByTestId('results-empty')).toBeVisible();
 });
 
-test('(10b) 음성 동의를 철회하면 녹음 화면이 다시 잠기고 내 녹음이 모두 지워진다', async ({ page }) => {
+test('(10b) 음성 동의 철회 → "녹음도 모두 삭제"를 고르면 녹음 화면이 다시 잠기고 내 녹음이 모두 지워진다', async ({ page }) => {
   await seedReadyUser(page);
   await openPage(page, '/daily');
   await page.getByTestId('voice-agree').click();
   await recordAndSubmit(page);
   await page.goto('/settings/privacy');
   await page.getByTestId('voice-withdraw').click();
-  const confirm = page.getByTestId('withdraw-confirm');
-  if (await confirm.count()) await confirm.click();
+  await expect(page.getByTestId('withdraw-sheet')).toBeVisible();
+  await page.getByTestId('withdraw-delete').click();
   await expect(page.getByTestId('voice-withdraw')).toHaveCount(0);
   await page.goto('/daily/results');
   await expect(page.getByTestId('results-empty')).toBeVisible();
   await page.goto('/daily');
   await expect(page.getByTestId('voice-consent')).toBeVisible();
   await expect(page.getByTestId('record-button')).toHaveCount(0);
+});
+
+test('(10c) 음성 동의 철회 → "비공개로 전환"을 고르면 녹음은 남고 비공개 표시, 새 평가는 오지 않는다', async ({ page }) => {
+  await seedReadyUser(page);
+  await openPage(page, '/daily');
+  await page.getByTestId('voice-agree').click();
+  await recordAndSubmit(page);
+  await page.goto('/settings/privacy');
+  await page.getByTestId('voice-withdraw').click();
+  await page.getByTestId('withdraw-keep').click();
+  await expect(page.getByTestId('voice-withdraw')).toHaveCount(0);
+  await page.goto('/daily/results');
+  await page.getByTestId('rec-toggle').click();
+  await expect(page.getByTestId('rec-visibility')).toContainText('비공개 · 나만 들을 수 있어요');
+  await page.waitForTimeout(8000);   // 예정돼 있던 데모 평가는 취소되어 도착하지 않는다
+  await expect(page.getByTestId('eval-item')).toHaveCount(0);
+  await expect(page.getByTestId('rec-status')).toContainText('평가 대기 중');
+});
+
+test('(10d) 새로고침 뒤에도 내 녹음을 다시 들을 수 있다 (모의 모드 IndexedDB)', async ({ page }) => {
+  await seedReadyUser(page);
+  await openPage(page, '/daily');
+  await page.getByTestId('voice-agree').click();
+  await recordAndSubmit(page);
+  await page.goto('/daily/results');   // 새 탭 메모리
+  await page.getByTestId('rec-toggle').click();
+  const clips = await page.evaluate(
+    () => new Promise<number>((resolve) => {
+      const r = indexedDB.open('naru-mock-audio', 1);
+      r.onsuccess = () => {
+        const q = r.result.transaction('clips').objectStore('clips').count();
+        q.onsuccess = () => resolve(q.result);
+      };
+    }),
+  );
+  expect(clips).toBeGreaterThan(0);
+  await page.getByTestId('rec-play').click();
+  await page.waitForTimeout(600);
+  await expect(page.getByText('이 기기에서는 다시 들을 수 없어요.')).toHaveCount(0);
 });

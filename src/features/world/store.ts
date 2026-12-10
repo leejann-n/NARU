@@ -5,6 +5,7 @@ import { isNotificationKind, validateNotificationPayload, type NotificationKind 
 import { XP, TOKEN_REWARD_STREAK_7 } from '@/core/constants';
 import { addDays, kstDate, kstWeekStart } from '@/lib/time';
 import { getItem, setItem } from '@/lib/storage';
+import { clearClips } from './audioStore';
 import { DEMO_ACCOUNTS } from './seed';
 
 const KEY = 'naru.mock.world';
@@ -59,6 +60,8 @@ export interface Recording {
   /** 데모 원어민의 평가가 도착할 시각(ms) — 새로고침해도 이어진다 */
   pending: number[];
   deleted?: boolean;
+  /** 음성 동의 철회 후 '비공개로 전환': 본인만 재생, 새 평가 없음 */
+  ownerOnly?: boolean;
 }
 
 export interface World {
@@ -109,6 +112,7 @@ export function loadWorld(): Promise<void> {
 /** 데모 초기화: 세상을 비운다(다음 접근 때 시드로 다시 채운다). */
 export async function resetWorld(): Promise<void> {
   world = { v: 1, users: {}, recordings: [], evaluated: {} };
+  void clearClips();
   loaded = Promise.resolve();
   await persist();
   emit();

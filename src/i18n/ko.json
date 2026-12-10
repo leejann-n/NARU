@@ -410,5 +410,11 @@
   "eval.rewardNote": "평가하면 토큰 +5를 받아요.",
   "home.results": "내 녹음 결과",
   "home.resultsEval": "평가하러 가기",
-  "eval.scaleHint": "1점 낮음 · 5점 높음"
+  "eval.scaleHint": "1점 낮음 · 5점 높음",
+  "privacy.withdrawTitle": "음성 동의를 철회할까요?",
+  "privacy.withdrawBody": "철회하면 더 이상 녹음할 수 없어요. 지금까지의 녹음은 어떻게 할까요?",
+  "privacy.withdrawDelete": "녹음도 모두 삭제",
+  "privacy.withdrawKeep": "녹음은 남기고 비공개로 전환",
+  "privacy.withdrawKeepNote": "비공개: 나만 들을 수 있고 새 평가는 받지 않아요.",
+  "results.ownerOnly": "비공개 · 나만 들을 수 있어요"
 }

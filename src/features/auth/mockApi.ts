@@ -6,7 +6,7 @@ import { LEGAL_DOCS } from '@/features/consent/legalDocs';
 import { cohortOf } from '@/core/cohort';
 import { DEMO_ACCOUNTS } from '@/features/world/seed';
 import { loadWorld, resetWorld } from '@/features/world/store';
-import { deleteAllRecordings } from '@/features/world/recordings';
+import { deleteAllRecordings, makeRecordingsPrivate } from '@/features/world/recordings';
 import {
   AuthError, type AppApi, type AuthUser, type CompleteProfileInput, type ConsentItem, type DemoSection, type MyProfile, type Provider, type SettingsPatch,
 } from './api';
@@ -239,16 +239,18 @@ export const mockApi: AppApi = {
     }
     await save();
   },
-  async withdrawConsent(kind) {
+  async withdrawConsent(kind, recordings) {
     log('withdraw_consent');
     const { d, user } = await me();
     if (!user) throw new Error('naru:not_authenticated');
     if (['terms', 'privacy', 'overseas_transfer', 'age14'].includes(kind)) throw new Error('naru:required_consent');
+    if (kind === 'voice' && recordings !== 'delete' && recordings !== 'keep_private') throw new Error('naru:recordings_choice_required');
     for (const c of d.consents[user.id] ?? []) if (c.kind === kind && c.withdrawn_at === null) c.withdrawn_at = new Date().toISOString();
     if (kind === 'voice') {
-      await loadWorld();   // 저장된 세상을 읽은 뒤에 지운다(빈 상태로 덮어쓰지 않도록)
-      deleteAllRecordings(user.id);
-    }   // 음성 동의 철회 → 내 녹음 모두 삭제
+      await loadWorld();   // 저장된 세상을 읽은 뒤에 바꾼다(빈 상태로 덮어쓰지 않도록)
+      if (recordings === 'delete') deleteAllRecordings(user.id);
+      else makeRecordingsPrivate(user.id);
+    }
     await save();
   },
   async exportMyData() {

@@ -2,17 +2,29 @@
 import { averageScore, canEvaluate, validateComment, validateScores, validateVisibility, type Evaluator, type EvalRecording } from '@/core/evaluation';
 import { EVAL_CRITERIA, TOKEN_REWARD_VOICE_EVAL, TOKEN_REWARD_THANKED, XP, MAX_EVALUATORS_PER_RECORDING, DAILY_XP_EVAL_LIMIT } from '@/core/constants';
 import { kstDate } from '@/lib/time';
+import { loadClipUrl, removeClip, saveClip } from './audioStore';
 import { PEOPLE, type SeedPerson } from './seed';
 import { completeDaily, completeMission, getWorld, grant, notify, touchWorld, type Evaluation, type Recording, type Scores } from './store';
 
 const audio = new Map<string, string>();
 /** 녹음 파일은 이 탭 메모리에만 둔다(서버에 올리지 않는 데모). 새로고침하면 다시 들을 수 없다. */
-export const setAudio = (id: string, uri: string) => void audio.set(id, uri);
-export const getAudio = (id: string) => audio.get(id);
+export const setAudio = (id: string, uri: string) => {
+  audio.set(id, uri);
+  void saveClip(id, uri);   // 모의 모드: IndexedDB에도 저장 → 새로고침 후에도 재생
+};
+/** 메모리에 없으면 IndexedDB에서 꺼낸다(모의 모드). */
+export async function getAudio(id: string): Promise<string | undefined> {
+  const mem = audio.get(id);
+  if (mem) return mem;
+  const url = await loadClipUrl(id);
+  if (url) audio.set(id, url);
+  return url;
+}
 function dropAudio(id: string) {
   const uri = audio.get(id);
   if (uri && typeof URL !== 'undefined' && uri.startsWith('blob:')) URL.revokeObjectURL(uri);
   audio.delete(id);
+  void removeClip(id);
 }
 
 const rid = () => `r-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -72,7 +84,17 @@ export function deleteRecording(uid: string, id: string): void {
   touchWorld();
 }
 
-/** 음성 동의를 철회하면 내 녹음을 모두 지운다 (P06 이월 · 음성 삭제). */
+/** 음성 동의 철회 + '비공개로 전환': 녹음은 남기고 본인만 재생, 새 평가는 받지 않는다(서버 owner_only). */
+export function makeRecordingsPrivate(uid: string): void {
+  for (const r of getWorld().recordings) {
+    if (r.ownerId !== uid) continue;
+    r.ownerOnly = true;
+    r.pending = [];
+  }
+  touchWorld();
+}
+
+/** 음성 동의를 철회하고 '모두 삭제'를 고르면 내 녹음을 모두 지운다 (P06 이월 · 음성 삭제). */
 export function deleteAllRecordings(uid: string): void {
   const w = getWorld();
   for (const r of w.recordings) if (r.ownerId === uid) dropAudio(r.id);
