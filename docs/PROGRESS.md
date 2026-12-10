@@ -34,7 +34,7 @@
 | P9 | 교류 · AI 캐릭터 (X-01~09) | prompts/P09 | ☑ |
 | P10 | 리그 (G-01~08) | prompts/P10 | ☑ |
 | P11 | 안전 · 신고 · 제재 · 관리자 (S-01~09) | prompts/P11 | ☑ |
-| P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☐ |
+| P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☑ |
 
 ## 테스트 개수
 - Unit: 295 / 90 · Integration 186 (P09 실측) (실측 · P03 목표 ≥80 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
@@ -142,3 +142,5 @@ Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
   평균 약 7.8. 다크·일본어 변형은 채점 안 됨. 다음 이월: slang 카드 · 휠 띠 통합 · 정지/관리자 하단 · 결과 토스트 간격.
 
 2026-12-10 · 디자인 남은 4건 · 신조어 대표 카드 1개만 다크 · 생년 휠 선택 띠 3열 통합 · 정지 화면 칩 줄바꿈 확인(코드 변경 없음, 스크롤 끝에서 잘리지 않음) · 토스트 표시 중 Screen 스크롤 끝 여백 +토스트 높이. 검사 5개 통과(test 499 · e2e 43).
+
+2026-12-10 · P12 완료(모의 모드 웹 데모) · 검사 5개 통과(typecheck · lint · test 499 · export:web · e2e 43 통과/12 skip, 워커 1개) · `EXPO_PUBLIC_NARU_MOCK=1`로 dist 빌드 + `_redirects`(`/* /index.html 200`) · 보안 점검: dist에 service_role · 키(JWT) · .env · 음성 파일 없음, Git 추적 .env*는 .env.example(값 비어 있음)뿐 · README 정리 · 배포는 Netlify Drop에 dist를 끌어다 놓기. 이월: 실서버(supabaseApi) 화면 연결 · EAS 앱 빌드 · 실제 소셜 로그인 · 실제 Claude API · P12 원안의 전체 화면 3사이즈 디자인 검수 · CHECKLIST 경로 채우기 · eas.json · purge-demo.sql(6시간 모드에서 미룸).
