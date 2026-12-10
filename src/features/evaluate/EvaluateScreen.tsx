@@ -97,7 +97,7 @@ export function EvaluateScreen() {
         />
       </>
     }>
-      <Card large testID="eval-card">
+      <Card large testID="eval-card" style={styles.cardGap}>
         <View style={styles.row}>
           <Badge kind="flag" label={item.person.country === 'kr' ? 'KR' : 'JP'} />
           <Text variant="callout" weight={700}>{item.person.nickname}</Text>
@@ -110,9 +110,9 @@ export function EvaluateScreen() {
 
       <Text variant="caption" color="inkMuted">{t('eval.scaleHint')}</Text>
       {EVAL_CRITERIA.map((k) => (
-        <View key={k} style={styles.stack}>
-          <Text variant="callout" weight={700}>{t(`crit.${k}` as TKey)}</Text>
-          <ScoreSelector label={t(`crit.${k}` as TKey)} value={scores[k] ?? null} onChange={(n) => setScores((s) => ({ ...s, [k]: n }))} />
+        <View key={k} style={styles.scoreRow}>
+          <Text variant="callout" weight={700} numberOfLines={1} style={styles.critLabel}>{t(`crit.${k}` as TKey)}</Text>
+          <ScoreSelector compact label={t(`crit.${k}` as TKey)} value={scores[k] ?? null} onChange={(n) => setScores((s) => ({ ...s, [k]: n }))} />
         </View>
       ))}
       <TextField testID="eval-good" label={t('eval.good')} placeholder={t('eval.goodPh')} value={good} onChangeText={(v) => setGood(Array.from(v).slice(0, EVAL_COMMENT_MAX).join(''))} multiline />
@@ -126,6 +126,9 @@ export function EvaluateScreen() {
 
 const styles = StyleSheet.create({
   stack: { gap: space[3] },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 48 },
+  critLabel: { width: 84 },
+  cardGap: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   sent: { alignItems: 'center', gap: space[4], paddingTop: space[8] },
 });

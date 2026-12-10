@@ -166,7 +166,7 @@ function TaskRow({ title, done, onPress, testID, icon: Icon, last }: { title: st
   return (
     <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={done ? `${title}, ${t('home.task.done')}` : title} onPress={onPress} style={[styles.row, !last && { borderBottomWidth: 1, borderBottomColor: c.line }]}>
       <Icon size={20} strokeWidth={icon.stroke} color={done ? c.inkMuted : c.ink} />
-      <Text variant="callout" style={styles.flex} color={done ? 'inkMuted' : 'ink'}>{title}</Text>
+      <Text variant="callout" numberOfLines={1} style={styles.flex} color={done ? 'inkMuted' : 'ink'}>{title}</Text>
       <View style={[styles.check, done ? { backgroundColor: c.success, borderColor: c.success } : { borderColor: c.lineStrong }]}>
         {done ? <Check size={14} strokeWidth={3} color={c.primaryFg} /> : null}
       </View>

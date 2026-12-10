@@ -13,9 +13,11 @@ export interface ScoreSelectorProps {
   /** 접근성 라벨 접두 (예: "발음") */
   label?: string;
   max?: number;
+  /** 한 줄 안에 넣는 작은 원(36, 터치 영역은 44 유지) */
+  compact?: boolean;
 }
 
-function Dot({ n, selected, onChange, label }: { n: number; selected: boolean; onChange: (n: number) => void; label?: string }) {
+function Dot({ n, selected, onChange, label, compact }: { n: number; selected: boolean; onChange: (n: number) => void; label?: string; compact?: boolean }) {
   const { c, t } = useTheme();
   const reduce = useReducedMotion();
   const s = useSharedValue(1);
@@ -38,7 +40,7 @@ function Dot({ n, selected, onChange, label }: { n: number; selected: boolean; o
       }}
       style={styles.hit}
     >
-      <Animated.View style={[styles.dot, { backgroundColor: selected ? c.primaryBg : c.surfaceSunken, borderColor: selected ? c.primaryBg : c.line }, anim]}>
+      <Animated.View style={[styles.dot, compact && styles.small, { backgroundColor: selected ? c.primaryBg : c.surfaceSunken, borderColor: selected ? c.primaryBg : c.line }, anim]}>
         <Text variant="callout" color={selected ? 'primaryFg' : 'ink'}>
           {n}
         </Text>
@@ -48,18 +50,19 @@ function Dot({ n, selected, onChange, label }: { n: number; selected: boolean; o
 }
 
 /** 1~5 원형 버튼 줄. 선택 원이 0.9 → 1.0으로 채워진다. */
-export function ScoreSelector({ value, onChange, label, max = 5 }: ScoreSelectorProps) {
+export function ScoreSelector({ value, onChange, label, max = 5, compact }: ScoreSelectorProps) {
   return (
     <View accessibilityRole="radiogroup" style={styles.row}>
       {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
-        <Dot key={n} n={n} selected={value === n} onChange={onChange} label={label} />
+        <Dot key={n} n={n} selected={value === n} onChange={onChange} label={label} compact={compact} />
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', flex: 1 },
   hit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  small: { width: 36, height: 36, borderRadius: 18 },
   dot: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

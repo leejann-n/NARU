@@ -50,7 +50,7 @@ export function ScoreBars({ items, max = 5 }: { items: readonly ScoreBarItem[]; 
 const styles = StyleSheet.create({
   wrap: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  label: { width: 72 },
+  label: { width: 88 },
   track: { flex: 1, height: 10, borderRadius: radius.pill, borderWidth: 1, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   value: { width: 36 },

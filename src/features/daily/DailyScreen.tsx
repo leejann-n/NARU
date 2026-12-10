@@ -234,7 +234,7 @@ export function DailyScreen() {
                   { value: 'all_learners', label: t('daily.vis.all_learners') },
                 ]}
               />
-              <Text variant="caption" color="inkMuted" align="center">{t('daily.demoNote')}</Text>
+              <Text variant="caption" color="inkMuted">{t('daily.demoNote')}</Text>
             </View>
           )}
         </View>
