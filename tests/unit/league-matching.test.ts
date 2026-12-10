@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildLeagues, countryTotals, isLeagueWeekBoundary, rankWithTies, weekOf } from '../../src/core/league';
+import { buildBoard, buildLeagues, countryTotals, isLeagueWeekBoundary, leagueDaysLeft, rankWithTies, weekOf } from '../../src/core/league';
 import { filterCandidates, rankCandidates, type MatchCandidate, type MatchSeeker } from '../../src/core/matching';
 
 const read = <T>(f: string) => JSON.parse(readFileSync(new URL(`../cases/${f}`, import.meta.url), 'utf8')) as T;
@@ -145,4 +145,38 @@ test('A-03 X-02 추천 입력 타입에 나이 · 성별 · 외모 필드가 없
   // @ts-expect-error — appearance 필드는 존재하지 않는다
   const withLooks: MatchCandidate = { ...cand('x'), appearance: 5 };
   assert.ok(withAge && withGender && withLooks); // 런타임엔 그냥 객체; 위 세 줄은 tsc가 검사한다
+});
+
+// ── P10: 남은 일수 · 보드 ─────────────────────────────────
+
+test('G-03 남은 일수: 월요일 00:00 KST에 7일, 일요일 밤에는 1일', () => {
+  assert.equal(leagueDaysLeft(new Date('2026-12-07T00:00:00+09:00')), 7);   // 월
+  assert.equal(leagueDaysLeft(new Date('2026-12-10T12:00:00+09:00')), 4);   // 목
+  assert.equal(leagueDaysLeft(new Date('2026-12-13T23:59:59+09:00')), 1);   // 일
+});
+
+test('G-04 · G-07 보드: 동점 같은 순위, 비표시는 목록에서 빠지고 본인에게만 "나만 보임"', () => {
+  const rows = [
+    { id: 'a', xp: 50 }, { id: 'b', xp: 50 }, { id: 'me', xp: 30, hidden: true }, { id: 'c', xp: 10 }, { id: 'h', xp: 99, hidden: true },
+  ];
+  const mine = buildBoard(rows, 'me');
+  assert.deepEqual(mine.rows.map((r) => [r.id, r.rank]), [['a', 1], ['b', 1], ['me', 3], ['c', 4]]);
+  assert.equal(mine.me?.onlyMe, true);
+  const other = buildBoard(rows, 'a');
+  assert.deepEqual(other.rows.map((r) => r.id), ['a', 'b', 'c']);
+  assert.equal(other.me?.onlyMe, false);
+});
+
+test('G-05 통합: 상위 100만 보이고 내가 밖이면 내 행을 따로 돌려 준다', () => {
+  const rows = Array.from({ length: 120 }, (_, i) => ({ id: `u${i}`, xp: 1000 - i }));
+  const b = buildBoard(rows, 'u110', 100);
+  assert.equal(b.rows.length, 100);
+  assert.equal(b.me?.rank, 111);
+  assert.equal(b.rows.some((r) => r.id === 'u110'), false);
+});
+
+test('G-01 1위까지 남은 점수', () => {
+  const b = buildBoard([{ id: 'a', xp: 200 }, { id: 'me', xp: 48 }], 'me');
+  assert.equal(b.me?.rank, 2);
+  assert.equal(b.gapToFirst, 152);
 });

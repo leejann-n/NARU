@@ -101,7 +101,11 @@ export function UserHome() {
       <Card large testID="streak-card">
         <View style={styles.rowGap}>
           <Flame size={22} strokeWidth={icon.stroke} color={c.flame} fill={s.perfect ? c.flame : 'none'} />
-          <Text variant="title2" testID="streak-days">{t('home.streak', { n: s.streakDays })}</Text>
+          <Text variant="title2" testID="streak-days" style={styles.flex}>{t('home.streak', { n: s.streakDays })}</Text>
+          <PressableScale testID="home-league" accessibilityRole="button" accessibilityLabel={t('home.league')} onPress={() => router.push('/league')} style={styles.leagueLink}>
+            <Text variant="caption" weight={700}>{t('home.league')}</Text>
+            <ChevronRight size={14} strokeWidth={icon.stroke} color={c.ink} />
+          </PressableScale>
         </View>
         <WeekStrip days={s.week} todayIndex={s.todayIndex} />
         {s.firstDone ? (
@@ -177,6 +181,7 @@ function TaskRow({ title, done, onPress, testID, icon: Icon, last }: { title: st
 const styles = StyleSheet.create({
   stack: { gap: space[3] },
   flex: { flex: 1 },
+  leagueLink: { flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 44, justifyContent: 'flex-end' },
   top: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space[1], paddingHorizontal: space[3], height: 32, borderRadius: radius.pill, borderWidth: 1 },
   hero: { gap: space[3] },

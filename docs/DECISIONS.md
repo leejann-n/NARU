@@ -154,6 +154,11 @@
 - 리뷰 후 추가: (12) 질문 · 답변도 미성년 연락처 차단(0014, `ask_natives` · `submit_mission_answer`), 성인 경고는 화면. (13) 원어민에게 물어보기에는 내가 쓴 문장만 올리고 AI 교정문은 올리지 않는다(AI 표시 없이 게시되는 것을 막음). (14) 차단은 친구 목록 · 매칭 · 질문 · 답변에서 양방향. (15) 다른 그룹 사람의 채팅 주소는 "없는 사람"으로 보인다.
 - 확인: Unit p09-exchange(14) · Integration p09-ai-usage(4) + sql-cases chat-safety(41) · E2E p09-exchange(5)
 
+## ADR-023 P10 리그 · P11 안전 구현 결정
+- 날짜: 2026-12-10 · 상태: 채택
+- 결정: (1) 리그 화면은 모의 세상에서 `core/league`(buildBoard · countryTotals · leagueDaysLeft)를 그대로 써 계산한다. 같은 그룹의 데모 사람 29명 + 나, 친구 먼저. 이번 주 XP는 원장(ledger)의 이번 주 XP 합. (2) 국가 합계 카드는 모의 서버에서 사람이 모두 데모라 0이 되므로 데모를 포함해 보여 주고 "데모 데이터" 배지를 단다 — 실서버는 RULES G2대로 데모 · 비표시를 뺀다(Unit으로 확인). (3) SQL `naru_rebuild_leagues`는 `naru_plan_leagues`로 TS `buildLeagues`와 같은 편성(친구 묶음 · 허브 분할 · 차단 분리)을 낸다(0015, 케이스표를 SQL로도 실행). (4) 신고는 `world/safety`가 core/moderation 함수로 판정: 신고 즉시 신고자↔대상 자동 차단 · 신고한 내용은 신고자에게 가려지고 중대 신고는 모두에게 가려짐 · 중대 1명 restricted, 서로 다른 2명 suspended. 관리자 결정 '기각'을 허위 신고로 센다(3회 → 30일 신고 제한, 서버 0016과 동일). (5) 모의 계정 상태는 `AccountBridge`로 mockApi에 연결 — 프로덕션 번들에는 mockApi가 없어 비어 있다. 영구 정지 이메일은 `bannedEmails`에 남아 계정 삭제 뒤에도 재가입이 막힌다. (6) restricted 계정은 `useDemoGuard`에서 메시지 · 친구 신청 · 녹음 · 평가를 막고 모든 Screen 위에 배너를 단다(서버 RPC도 따로 거부). (7) 공적 신고 창구는 기관 이름만 표시, 링크는 EXT-07 확정 뒤(TODO). (8) 개인정보처리방침에 "채팅 텍스트가 AI 번역에 쓰임" 추가(버전은 초안 v1 유지, 법률 검토 때 올림).
+- 확인: Unit league-matching(+4) · Integration p10-league-rebuild(8) · p11-safety-carryover(5) · E2E p10-league(2) · p11-safety(3)
+
 ## 템플릿
 ```
 ## ADR-0NN 제목

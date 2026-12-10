@@ -5,6 +5,8 @@ import { MoreHorizontal } from 'lucide-react-native';
 import { chatSafetyDecision } from '@/core/chatSafety';
 import { useDemoGuard } from '@/features/demo/DemoGate';
 import { isDemoTranslation, stripDemoTranslation } from '@/features/ai/provider';
+import { ReportSheet, type ReportTargetInput } from '@/features/safety/ReportSheet';
+import { isHiddenFor } from '@/features/world/safety';
 import { blockUser, chatStateFor, messagesWith, sendMessage, translateMessage, type ChatMessage } from '@/features/world/social';
 import { asAi } from '@/ui/aiText';
 import { AiContent } from '@/ui/AiContent';
@@ -38,6 +40,7 @@ export function ChatScreen() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [shown, setShown] = useState<Record<string, boolean>>({});
+  const [report, setReport] = useState<ReportTargetInput | null>(null);
 
   const found = id ? personById(id) : undefined;
   if (!ready || !me) return <View testID="screen-chat" />;
@@ -46,7 +49,7 @@ export function ChatScreen() {
   if (!person) return <EmptyState testID="chat-missing" title={t('chat.notFriend')} actionLabel={t('common.back')} onAction={() => router.back()} />;
 
   const state = chatStateFor(me, person.id, rev);
-  const msgs = messagesWith(me.id, person.id, rev);
+  const msgs = messagesWith(me.id, person.id, rev).filter((m) => !isHiddenFor(me.id, 'message', m.id, rev));
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale === 'ja' ? 'ja-JP' : 'ko-KR', { hour: '2-digit', minute: '2-digit' });
 
   const deliver = () => {
@@ -133,7 +136,7 @@ export function ChatScreen() {
       })}
 
       <Sheet visible={sheet === 'menu'} onClose={() => setSheet(null)} title={person.nickname} testID="chat-menu">
-        <Button testID="chat-report" variant="secondary" label={t('chat.report')} fullWidth onPress={() => guard('report', () => { setSheet(null); toast.show(t('chat.reportSoon'), 'info'); })} />
+        <Button testID="chat-report" variant="secondary" label={t('chat.report')} fullWidth onPress={() => guard('report', () => { setSheet(null); setReport({ targetType: 'user', targetId: person.id, targetUserId: person.id, targetName: person.nickname, snapshot: person.nickname }); })} />
         <Button testID="chat-block" variant="secondary" label={t('chat.block')} fullWidth onPress={() => guard('block', () => setSheet('block'))} />
         <Button variant="ghost" label={t('common.close')} fullWidth onPress={() => setSheet(null)} />
       </Sheet>
@@ -169,9 +172,10 @@ export function ChatScreen() {
             toast.show(t('chat.copied'), 'success');
           }}
         />
-        <Button testID="msg-report" variant="secondary" label={t('chat.report')} fullWidth onPress={() => guard('report', () => { setSheet(null); toast.show(t('chat.reportSoon'), 'info'); })} />
+        <Button testID="msg-report" variant="secondary" label={t('chat.report')} fullWidth onPress={() => guard('report', () => { const m = typeof sheet === 'object' && sheet ? sheet.msg : null; setSheet(null); if (m) setReport({ targetType: 'message', targetId: m.id, targetUserId: m.from, targetName: person.nickname, snapshot: m.body }); })} />
         <Button variant="ghost" label={t('common.close')} fullWidth onPress={() => setSheet(null)} />
       </Sheet>
+      <ReportSheet target={report} onClose={() => setReport(null)} />
     </ChatShell>
   );
 }

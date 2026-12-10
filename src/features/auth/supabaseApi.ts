@@ -117,6 +117,11 @@ export const supabaseApi: AppApi = {
     if (!error && paths.length) await getSupabase().storage.from('recordings').remove(paths);
     if (error) fail(error);
   },
+  async deleteMyAccount() {
+    const { error } = await getSupabase().functions.invoke('delete-account', { body: {} });
+    if (error) fail(error);
+    await getSupabase().auth.signOut();
+  },
   async exportMyData() {
     const { data, error } = await getSupabase().rpc('export_my_data');
     if (error) fail(error);

@@ -4,11 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
 import { Badge } from './Badge';
 import { IconButton } from './IconButton';
-import { useIsDemo } from './demo';
+import { useIsDemo, useIsRestricted } from './demo';
 import { FadeUp } from './motion';
 import { Text } from './Text';
 import { useTheme } from './theme';
-import { layout, space } from './tokens';
+import { layout, radius, space } from './tokens';
 
 export interface ScreenProps {
   /** 하단 고정 CTA(안전 영역 포함). 스크롤 밖에 붙어 있어 주 버튼이 밀려나지 않는다. */
@@ -33,6 +33,7 @@ export interface ScreenProps {
 export function Screen({ footer, onBack, title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
   const { c, t } = useTheme();
   const demo = useIsDemo();
+  const restricted = useIsRestricted();
   const insets = useSafeAreaInsets();
   const header = title || headerRight || onBack ? (
     <View style={styles.header}>
@@ -52,6 +53,11 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
       {demo ? (
         <View style={styles.demo}>
           <Badge kind="demo" label={t('badge.demo')} />
+        </View>
+      ) : null}
+      {restricted ? (
+        <View testID="restricted-banner" accessibilityRole="alert" style={[styles.banner, { backgroundColor: c.surfaceSunken, borderColor: c.line }]}>
+          <Text variant="caption">{t('restricted.banner')}</Text>
         </View>
       ) : null}
       {header}
@@ -107,6 +113,7 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   back: { marginLeft: -space[3] },
   section: { gap: space[3] },
+  banner: { padding: space[3], borderRadius: radius.input, borderWidth: 1, marginBottom: space[2] - layout.section },
   // 본문 gap(32)을 줄여 배지를 제목 가까이에 붙인다.
   demo: { marginBottom: space[2] - layout.section },
 });

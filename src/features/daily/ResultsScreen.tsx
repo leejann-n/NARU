@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronDown, ChevronUp, Heart, Play, Trash2 } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Flag, Heart, Play, Trash2 } from 'lucide-react-native';
 import { EVAL_CRITERIA } from '@/core/constants';
 import { playUri, stopPlayback } from '@/lib/audio';
 import { deleteRecording, getAudio, markHelpful, markThanked, myRecordings, recordingAverage, type Recording } from '@/features/world/recordings';
@@ -17,6 +17,8 @@ import { Screen } from '@/ui/Screen';
 import { ScoreBars } from '@/ui/ScoreBars';
 import { Sheet } from '@/ui/Sheet';
 import { Skeleton } from '@/ui/Skeleton';
+import { ReportSheet, type ReportTargetInput } from '@/features/safety/ReportSheet';
+import { isHiddenFor } from '@/features/world/safety';
 import { Text } from '@/ui/Text';
 import { useToast } from '@/ui/Toast';
 import { useTheme } from '@/ui/theme';
@@ -30,6 +32,7 @@ export function ResultsScreen() {
   const me = useMe();
   const [openId, setOpenId] = useState<string | null>(null);
   const [del, setDel] = useState<Recording | null>(null);
+  const [report, setReport] = useState<ReportTargetInput | null>(null);
 
   const list = me.ready ? myRecordings(me.uid, me.rev) : null;
 
@@ -75,7 +78,7 @@ export function ResultsScreen() {
                     <Text variant="caption" color="inkMuted" testID="rec-visibility">{r.ownerOnly ? t('results.ownerOnly') : t('results.vis', { v: t(`daily.vis.${r.visibility}` as TKey) })}</Text>
                   </View>
                   {avg ? <ScoreBars items={EVAL_CRITERIA.map((k) => ({ label: t(`crit.${k}` as TKey), score: avg.byCriterion[k] }))} /> : null}
-                  {r.evaluations.map((e) => (
+                  {r.evaluations.filter((e) => !isHiddenFor(me.uid, 'evaluation', e.id)).map((e) => (
                     <View key={e.id} testID="eval-item" style={[styles.comment, { borderColor: c.line }]}>
                       <View style={styles.row}>
                         <Badge kind="flag" label={e.country === 'kr' ? 'KR' : 'JP'} />
@@ -91,6 +94,7 @@ export function ResultsScreen() {
                         <Button testID="eval-helpful" variant="secondary" style={styles.half} label={t('results.helpful')} icon={Heart} disabled={e.helpful} onPress={() => markHelpful(me.uid, r.id, e.id)} />
                         <Button testID="eval-thanks" variant="secondary" style={styles.half} label={t('results.thanks')} disabled={e.thanked} onPress={() => markThanked(me.uid, r.id, e.id)} />
                       </View>
+                      <Button testID="eval-report-item" variant="ghost" icon={Flag} label={t('report.button')} onPress={() => setReport({ targetType: 'evaluation', targetId: e.id, targetUserId: e.evaluatorId, targetName: e.name, snapshot: `${e.good} / ${e.improve}` })} />
                     </View>
                   ))}
                   <Button testID="rec-delete" variant="danger" label={t('results.delete')} icon={Trash2} onPress={() => setDel(r)} />
@@ -107,6 +111,7 @@ export function ResultsScreen() {
   return (
     <Screen testID="screen-results" onBack={() => router.back()} title={t('results.title')}>
       {body}
+      <ReportSheet target={report} onClose={() => setReport(null)} />
       <Sheet visible={!!del} onClose={() => setDel(null)} title={t('results.deleteTitle')} testID="delete-sheet">
         <Text variant="body" color="inkMuted">{t('results.deleteBody')}</Text>
         <Button

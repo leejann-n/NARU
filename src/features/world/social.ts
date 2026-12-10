@@ -514,3 +514,18 @@ export function processSocial(me: Me): void {
 
 // 개발 · E2E: 모의 서버 빌드에서만 노출(__naruWorld와 같은 이유).
 if (process.env.EXPO_PUBLIC_NARU_MOCK === '1') (globalThis as { __naruSocial?: unknown }).__naruSocial = { social, personById };
+
+// ── S-03 차단 목록 ───────────────────────────────────────
+/** 내가 차단한 사람들(해제할 수 있다). */
+export function blockedBy(uid: string, rev = 0): { id: string; nickname: string; country: 'kr' | 'jp' }[] {
+  void rev;
+  return social().blocks
+    .filter(([a]) => a === uid)
+    .map(([, b]) => personById(b) ?? { id: b, nickname: b, country: 'kr' as const })
+    .map((p) => ({ id: p.id, nickname: p.nickname, country: p.country }));
+}
+export function unblockUser(uid: string, other: string): void {
+  const s = social();
+  s.blocks = s.blocks.filter(([a, b]) => !(a === uid && b === other));
+  save();
+}

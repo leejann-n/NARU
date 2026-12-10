@@ -143,3 +143,31 @@ export function countryTotals(entries: readonly CountryEntry[]): Record<Country,
   for (const e of entries) if (!e.isDemo && !e.hidden) totals[e.country] += e.xp;
   return totals;
 }
+
+/** 다음 월요일 00:00(KST)까지 남은 일수. 월요일 0시 7, 일요일 밤 1 (G-03). */
+export function leagueDaysLeft(now: Date): number {
+  const start = kstWeekStart(now);
+  const elapsed = (now.getTime() + TIMEZONE_OFFSET_HOURS * 3600_000 - Date.parse(start)) / 86_400_000;
+  return 7 - Math.floor(elapsed);
+}
+
+export type BoardInput = { id: string; xp: number; hidden?: boolean };
+export type BoardRow<T extends BoardInput> = T & { rank: number; isMe: boolean; onlyMe: boolean };
+export type Board<T extends BoardInput> = {
+  rows: BoardRow<T>[];
+  /** 내 행(상위 N 밖이어도 돌려 준다). 비표시면 onlyMe — 본인 화면에만 "나만 보임". */
+  me: BoardRow<T> | null;
+  gapToFirst: number;
+};
+
+/**
+ * 리그 보드(G-01 · G-04 · G-05 · G-07): 비표시는 남에게 숨기고 본인에게만 "나만 보임",
+ * XP 내림차순 · 동점 같은 순위, 상위 limit명만.
+ */
+export function buildBoard<T extends BoardInput>(entries: readonly T[], viewerId: string, limit: number = Infinity): Board<T> {
+  const visible = entries.filter((e) => !e.hidden || e.id === viewerId);
+  const ranked = rankWithTies(visible).map((e) => ({ ...e, isMe: e.id === viewerId, onlyMe: e.id === viewerId && !!e.hidden }));
+  const me = ranked.find((r) => r.isMe) ?? null;
+  const top = ranked[0]?.xp ?? 0;
+  return { rows: ranked.slice(0, limit), me, gapToFirst: me ? Math.max(0, top - me.xp) : 0 };
+}

@@ -17,6 +17,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { Screen } from '@/ui/Screen';
 import { ScoreSelector } from '@/ui/ScoreSelector';
 import { Skeleton } from '@/ui/Skeleton';
+import { ReportSheet, type ReportTargetInput } from '@/features/safety/ReportSheet';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
@@ -36,6 +37,7 @@ export function EvaluateScreen() {
   const [good, setGood] = useState('');
   const [improve, setImprove] = useState('');
   const [sent, setSent] = useState(false);
+  const [report, setReport] = useState<ReportTargetInput | null>(null);
   const [showNeed, setShowNeed] = useState(false);
 
   if (!me.ready || !me.profile) {
@@ -119,7 +121,8 @@ export function EvaluateScreen() {
       <TextField testID="eval-improve" label={t('eval.improve')} placeholder={t('eval.improvePh')} value={improve} onChangeText={(v) => setImprove(Array.from(v).slice(0, EVAL_COMMENT_MAX).join(''))} multiline />
       {showNeed && !complete ? <Text testID="eval-need" variant="callout" color="dangerText">{t('eval.need')}</Text> : null}
       <Text variant="caption" color="inkMuted" align="center">{t('eval.rewardNote')}</Text>
-      <Button testID="eval-report" variant="ghost" icon={Flag} label={t('eval.report')} onPress={() => toast.show(t('eval.report'))} />
+      <Button testID="eval-report" variant="ghost" icon={Flag} label={t('eval.report')} onPress={() => guard('report', () => setReport({ targetType: 'recording', targetId: item.id, targetUserId: item.person.id, targetName: item.person.nickname, snapshot: `${item.sentence} (${item.seconds}s)` }))} />
+      <ReportSheet target={report} onClose={() => setReport(null)} />
     </Screen>
   );
 }

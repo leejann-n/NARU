@@ -16,6 +16,8 @@ import { useMe } from '@/features/world/useMe';
 import { useAsync } from '@/lib/useAsync';
 import type { AnswerBand } from '@/core/answers';
 import type { TKey } from '@/i18n';
+import { ReportSheet, type ReportTargetInput } from '@/features/safety/ReportSheet';
+import { isHiddenFor } from '@/features/world/safety';
 import { AiContent } from '@/ui/AiContent';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
@@ -50,6 +52,7 @@ export function MissionScreen() {
   const [text, setText] = useState('');
   const [band, setBand] = useState<AnswerBand | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
+  const [report, setReport] = useState<ReportTargetInput | null>(null);
   const rec = useRecorder();
   const consents = useAsync(async () => (await api.listConsents()).some((x) => x.kind === VOICE_CONSENT && x.withdrawn_at === null), [me.uid, mode]);
 
@@ -66,7 +69,7 @@ export function MissionScreen() {
   const myBand: AnswerBand = profile?.age_band ?? (cohort === 'minor' ? 'teens' : '20s');
   const bands = bandsPresent(answers);
   const activeBand: AnswerBand = band ?? (cohort === 'minor' ? 'teens' : bands.includes(myBand) ? myBand : (bands[0] ?? 'common'));
-  const shown = answersForBand(answers, activeBand);
+  const shown = answersForBand(answers, activeBand).filter((a) => !isHiddenFor(me.uid, 'answer', a.id, me.rev));
   const aiCollapsed = collapseAi(answers.length) && !aiOpen;
   const done = user && isDone(me.uid, m.id);
   const hasVoice = consents.data === true;
@@ -210,7 +213,7 @@ export function MissionScreen() {
               <View style={styles.row}>
                 <Button testID="answer-bookmark" variant="ghost" icon={Bookmark} label={user && isBookmarked(me.uid, key) ? t('mission.bookmarked') : t('mission.bookmark')} onPress={() => guard('save', () => toggleBookmark(me.uid, key))} />
                 <Button testID="answer-thank" variant="ghost" icon={Heart} label={user && learnState(me.uid).thanked.includes(a.id) ? t('mission.thanked') : t('mission.thank')} disabled={user && learnState(me.uid).thanked.includes(a.id)} onPress={() => guard('thank', () => thankAnswer(me.uid, a.id))} />
-                <Button testID="answer-report" variant="ghost" icon={Flag} label={t('mission.report')} onPress={() => guard('report', () => toast.show(t('mission.report')))} />
+                <Button testID="answer-report" variant="ghost" icon={Flag} label={t('mission.report')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.person.id, targetName: a.person.nickname, snapshot: a.text }))} />
               </View>
             </Card>
           );
@@ -225,6 +228,7 @@ export function MissionScreen() {
           </Card>
         )}
       </Section>
+      <ReportSheet target={report} onClose={() => setReport(null)} />
     </Screen>
   );
 }

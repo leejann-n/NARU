@@ -8,6 +8,7 @@ import { cohortOf } from '@/core/cohort';
 import { DEMO_ACCOUNTS } from '@/features/world/seed';
 import { loadWorld, resetWorld } from '@/features/world/store';
 import { deleteAllRecordings, makeRecordingsPrivate } from '@/features/world/recordings';
+import { purgeAccount, setAccountBridge } from '@/features/world/safety';
 import {
   AuthError, type AppApi, type AuthUser, type CompleteProfileInput, type ConsentItem, type DemoSection, type MyProfile, type Provider, type SettingsPatch,
 } from './api';
@@ -20,6 +21,8 @@ interface MockDb {
   profiles: Record<string, MyProfile & { birth_date: string; gender: string }>;
   consents: Record<string, ConsentItem[]>;
   sessionUserId: string | null;
+  /** 영구 정지된 이메일(재가입 차단 — 서버는 해시로 보관) */
+  bannedEmails?: string[];
   /** 구 버전 약관으로 동의했다고 가정하기 위한 시험용 값 */
   legalVersionBump?: Record<string, number>;
 }
@@ -95,6 +98,32 @@ const DEMO: Record<DemoSection, Record<string, unknown>> = {
   league: { board: [{ nickname: 'サクラ', country: 'jp', xp: 120, rank: 1 }] },
   my: { profile: { nickname: 'サクラ', country: 'jp', level: 'beginner', interests: [], rp: 0 }, tokens: 10, xp: 120 },
 };
+
+setAccountBridge({
+  setStatus(id, status, until) {
+    void load().then((d) => {
+      const p = d.profiles[id];
+      if (p) { p.status = status; p.suspended_until = until; }
+      return save();
+    });
+  },
+  banIdentity(id) {
+    void load().then((d) => {
+      const e = d.users.find((u) => u.id === id)?.email?.toLowerCase();
+      if (e) d.bannedEmails = [...(d.bannedEmails ?? []), e];
+      return save();
+    });
+  },
+  deleteAccount(id) {
+    void load().then((d) => {
+      d.users = d.users.filter((u) => u.id !== id);
+      delete d.profiles[id];
+      delete d.consents[id];
+      if (d.sessionUserId === id) d.sessionUserId = null;
+      return save();
+    });
+  },
+});
 
 export const mockApi: AppApi = {
   kind: 'mock',
@@ -184,7 +213,7 @@ export const mockApi: AppApi = {
     const { d, user } = await me();
     if (!user) throw new AuthError('unknown', 'not_authenticated');
     if (d.profiles[user.id]) throw new Error('naru:profile_exists');
-    if (user.email?.toLowerCase().startsWith('banned')) throw new AuthError('banned_identity');
+    if (user.email?.toLowerCase().startsWith('banned') || d.bannedEmails?.includes(user.email?.toLowerCase() ?? '')) throw new AuthError('banned_identity');
     if (await mockApi.isNicknameTaken(i.nickname)) throw new Error('naru:nickname_taken');
     for (const k of ['terms', 'privacy', 'overseas_transfer', 'age14']) {
       if (!i.consents.some((c) => c.kind === k)) throw new Error('naru:consent_required');
@@ -253,6 +282,13 @@ export const mockApi: AppApi = {
       else makeRecordingsPrivate(user.id);
     }
     await save();
+  },
+  async deleteMyAccount() {
+    log('delete_my_account');
+    const { user } = await me();
+    if (!user) throw new Error('naru:not_authenticated');
+    await loadWorld();
+    purgeAccount(user.id);   // 음성 · 세상 기록 삭제 + 계정 삭제(영구 정지 이메일은 재가입 차단 목록에 남는다)
   },
   async exportMyData() {
     log('export_my_data');

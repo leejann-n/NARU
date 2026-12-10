@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Flag } from 'lucide-react-native';
 import { TOKEN_REWARD_NATIVE_ANSWER } from '@/core/constants';
 import { useDemoGuard } from '@/features/demo/DemoGate';
 import { answerQuestion, isBlockedPair, questionById } from '@/features/world/social';
@@ -9,6 +10,8 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { Screen, Section } from '@/ui/Screen';
+import { ReportSheet, type ReportTargetInput } from '@/features/safety/ReportSheet';
+import { isHiddenFor } from '@/features/world/safety';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
@@ -26,6 +29,7 @@ export function QuestionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { ready, rev, me } = useExchangeMe();
   const [text, setText] = useState('');
+  const [report, setReport] = useState<ReportTargetInput | null>(null);
 
   if (!ready || !me) return <Screen testID="screen-question" onBack={() => router.back()} />;
   const q = id ? questionById(id, rev) : undefined;
@@ -48,11 +52,13 @@ export function QuestionScreen() {
     <Screen testID="screen-question" title={t('q.title')} onBack={() => router.back()}>
       <Card large>
         <Text testID="q-text" variant="title2">{q.text}</Text>
+      {!own ? <Button testID="q-report" variant="ghost" icon={Flag} label={t('report.button')} onPress={() => guard('report', () => setReport({ targetType: 'question', targetId: q.id, targetUserId: q.ownerId, targetName: personById(q.ownerId)?.nickname ?? '', snapshot: q.text }))} /> : null}
       </Card>
+      <ReportSheet target={report} onClose={() => setReport(null)} />
       <Section title={t('q.answers')}>
         {q.answers.length === 0 ? <Text testID="q-waiting" variant="body" color="inkMuted">{t('q.waiting')}</Text> : null}
         <View testID="q-answers" style={styles.stack}>
-          {q.answers.filter((a) => !isBlockedPair(me.id, a.authorId)).map((a) => {
+          {q.answers.filter((a) => !isBlockedPair(me.id, a.authorId) && !isHiddenFor(me.id, 'answer', a.id, rev)).map((a) => {
             const p = personById(a.authorId);
             return (
               <Card key={a.id} testID="q-answer" style={styles.stack}>
@@ -61,6 +67,7 @@ export function QuestionScreen() {
                   {a.demo ? <Badge kind="demo" label={t('badge.demo')} /> : null}
                 </View>
                 <Text variant="body">{a.text}</Text>
+                {a.authorId !== me.id ? <Button testID="q-answer-report" variant="ghost" icon={Flag} label={t('report.button')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.authorId, targetName: p?.nickname ?? '', snapshot: a.text }))} /> : null}
               </Card>
             );
           })}

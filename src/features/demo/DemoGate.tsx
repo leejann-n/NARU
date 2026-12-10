@@ -4,9 +4,11 @@ import { useSession } from '@/features/auth/session';
 import { Button } from '@/ui/Button';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
+import { useToast } from '@/ui/Toast';
 import { useTheme } from '@/ui/theme';
 
 type Guard = (action: DemoAction, run?: () => void) => void;
+const RESTRICTED_ACTIONS: readonly DemoAction[] = ['message', 'friend_request', 'record', 'evaluate'];
 const Ctx = createContext<Guard>((_a, run) => run?.());
 
 /**
@@ -14,13 +16,20 @@ const Ctx = createContext<Guard>((_a, run) => run?.());
  * 데모 세션이면 쓰기 동작은 실행하지 않고 가입 유도 시트만 띄운다. 로그인한 사용자는 그대로 실행한다.
  */
 export function DemoGateProvider({ children }: { children: ReactNode }) {
-  const { mode, signOut } = useSession();
+  const { mode, profile, signOut } = useSession();
+  const toast = useToast();
+  const restricted = profile?.status === 'restricted';
   const { t } = useTheme();
   const [open, setOpen] = useState(false);
 
   const guard = useCallback<Guard>(
     (action, run) => {
       if (mode !== 'demo') {
+        // 제한(restricted) 계정: 메시지 · 친구 신청 · 녹음 공개 · 평가는 막는다(서버 RPC도 따로 거부 — M1)
+        if (restricted && RESTRICTED_ACTIONS.includes(action)) {
+          toast.show(t('restricted.blocked'), 'info');
+          return;
+        }
         run?.();
         return;
       }
@@ -28,7 +37,7 @@ export function DemoGateProvider({ children }: { children: ReactNode }) {
       if (r.execute) run?.();
       if (r.signupPrompt) setOpen(true);
     },
-    [mode],
+    [mode, restricted, toast, t],
   );
   const value = useMemo(() => guard, [guard]);
 

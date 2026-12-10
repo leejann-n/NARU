@@ -115,6 +115,8 @@ export interface AppApi {
   /** 음성 동의 철회는 녹음 처리를 반드시 고른다: 'delete'(모두 삭제) · 'keep_private'(본인만 재생, 새 평가 없음). */
   withdrawConsent(kind: string, recordings?: 'delete' | 'keep_private'): Promise<void>;
   exportMyData(): Promise<unknown>;
+  /** S-04 계정 삭제: 음성 삭제 · 증거 보관 예외 · 계정 삭제(서버는 Edge Function delete-account). */
+  deleteMyAccount(): Promise<void>;
 
   /** 로그인 · 동의 없이 부를 수 있는 유일한 조회 (A-09). 쓰기 없음. */
   demoBrowse(section: DemoSection): Promise<Record<string, unknown>>;

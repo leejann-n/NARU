@@ -3,9 +3,11 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { DemoToolsSection } from '@/features/demo/DemoTools';
-import { Ban, FileText, Lock, ShieldCheck } from 'lucide-react-native';
+import { Ban, FileText, Lock, ShieldAlert, ShieldCheck } from 'lucide-react-native';
 import { useSession } from '@/features/auth/session';
 import { LegalSheet } from '@/features/consent/LegalSheet';
+import { isAdminUid, openReportCount } from '@/features/world/safety';
+import { useWorld } from '@/features/world/useWorld';
 import { useSaveSettings } from '@/features/settings/useSaveSettings';
 import type { TKey } from '@/i18n';
 import { Button } from '@/ui/Button';
@@ -25,6 +27,7 @@ export default function Settings() {
   const save = useSaveSettings();
   const [legal, setLegal] = useState<'terms' | 'privacy' | null>(null);
   const isUser = sessionMode === 'user';
+  const { rev } = useWorld();
 
   return (
     <Screen testID="screen-settings" onBack={() => router.back()} title={t('settings.title')} contentStyle={styles.body}>
@@ -73,7 +76,8 @@ export default function Settings() {
               thumbColor={c.paper}
             />
           </View>
-          <ListRow icon={Ban} title={t('settings.blocked')} value={t('settings.blockedSoon')} />
+          <ListRow testID="settings-blocked" icon={Ban} title={t('settings.blocked')} chevron onPress={() => router.push('/settings/blocked')} />
+          {isAdminUid(profile?.id ?? '') ? <ListRow testID="settings-admin" icon={ShieldAlert} title={t('settings.admin')} value={t('admin.count', { n: openReportCount(rev) })} chevron onPress={() => router.push('/admin')} /> : null}
           <ListRow testID="settings-privacy" icon={Lock} title={t('settings.privacy')} chevron onPress={() => router.push('/settings/privacy')} last />
         </Section>
       ) : null}

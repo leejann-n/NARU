@@ -1,5 +1,5 @@
-import { Placeholder } from '@/ui/Placeholder';
+import { SuspendedScreen } from '@/features/safety/SuspendedScreen';
 
 export default function Suspended() {
-  return <Placeholder titleKey="screen.suspended.title" />;
+  return <SuspendedScreen />;
 }

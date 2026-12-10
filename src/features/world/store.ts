@@ -7,6 +7,7 @@ import { addDays, kstDate, kstWeekStart } from '@/lib/time';
 import { getItem, setItem } from '@/lib/storage';
 import { clearClips } from './audioStore';
 import { DEMO_ACCOUNTS } from './seed';
+import type { SafetyData } from './safety';
 import type { SocialData } from './social';
 
 const KEY = 'naru.mock.world';
@@ -99,6 +100,8 @@ export interface World {
   evaluated: Record<string, string[]>;
   /** 교류(P09): 추천 · 신청 · 친구 · 채팅 · AI · 질문. 처음 쓸 때 만든다. */
   social?: SocialData;
+  /** 안전(P11): 신고 · 제재 · 이의 제기 · 가려진 내용 */
+  safety?: SafetyData;
 }
 
 let world: World = { v: 1, users: {}, recordings: [], evaluated: {} };

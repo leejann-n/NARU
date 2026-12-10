@@ -5,6 +5,7 @@ import { kstDate } from '@/lib/time';
 import { loadClipUrl, removeClip, saveClip } from './audioStore';
 import { PEOPLE, type SeedPerson } from './seed';
 import { completeDaily, completeMission, getWorld, grant, notify, touchWorld, type Evaluation, type Recording, type Scores } from './store';
+import { isHiddenFor } from './safety';
 
 const audio = new Map<string, string>();
 /** 녹음 파일은 이 탭 메모리에만 둔다(서버에 올리지 않는 데모). 새로고침하면 다시 들을 수 없다. */
@@ -151,6 +152,7 @@ export function evaluationPool(uid: string, me: Evaluator, sentenceOf: (lang: 'k
   const date = kstDate();
   return PEOPLE.filter((p) => p.native !== me.nativeLanguage)
     .map((p, i) => ({ id: `pool:${p.id}:${date}`, person: p, sentence: sentenceOf(me.nativeLanguage), language: me.nativeLanguage, seconds: 3 + (i % 4) }))
+    .filter((it) => !isHiddenFor(uid, 'recording', it.id, rev))   // 신고한 녹음은 다시 나오지 않는다
     .filter((it) => {
       const rec: EvalRecording = { ownerId: it.person.id, language: it.language, cohort: it.person.cohort, ownerStatus: 'active', evaluatorIds: done.includes(it.id) ? [me.id] : [], visibility: 'evaluators_only' };
       return canEvaluate(me, rec, { isBlocked: () => false }).ok;

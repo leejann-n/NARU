@@ -6,6 +6,7 @@ import { useSession } from '@/features/auth/session';
 import type { TKey } from '@/i18n';
 import { useAsync } from '@/lib/useAsync';
 import { Button } from '@/ui/Button';
+import { DeleteAccountSheet } from '@/features/safety/DeleteAccountSheet';
 import { Sheet } from '@/ui/Sheet';
 import { ErrorState } from '@/ui/ErrorState';
 import { ListRow } from '@/ui/ListRow';
@@ -28,6 +29,7 @@ export default function Privacy() {
   const router = useRouter();
   const toast = useToast();
   const { api } = useSession();
+  const [askDelete, setAskDelete] = useState(false);
   const q = useAsync<ConsentItem[]>(() => api.listConsents(), []);
   const items = q.data;
   const failed = q.failed;
@@ -142,11 +144,11 @@ export default function Privacy() {
 
           <Section>
             <Button testID="export-data" label={t('privacy.export')} variant="secondary" fullWidth loading={busy} onPress={() => void exportData()} />
-            <Button testID="delete-account" label={t('privacy.delete')} variant="danger" fullWidth disabled />
-            <Text variant="caption" color="inkMuted">{t('privacy.deleteSoon')}</Text>
+            <Button testID="delete-account" label={t('privacy.delete')} variant="danger" fullWidth onPress={() => setAskDelete(true)} />
           </Section>
         </>
       )}
+      <DeleteAccountSheet visible={askDelete} onClose={() => setAskDelete(false)} />
       <Sheet visible={askWithdraw} onClose={() => setAskWithdraw(false)} title={t('privacy.withdrawTitle')} testID="withdraw-sheet">
         <Text variant="body" color="inkMuted">{t('privacy.withdrawBody')}</Text>
         <Button testID="withdraw-delete" variant="danger" fullWidth label={t('privacy.withdrawDelete')} onPress={() => void withdrawVoice('delete')} />
