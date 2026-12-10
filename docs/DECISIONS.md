@@ -138,6 +138,11 @@
 - 결정: (1) `lineStrong` 토큰 추가 — 다크에서 `line`이 paper와 거의 구분되지 않아 버튼 · 칩 · 세그먼트 · 스켈레톤이 평평해 보임(design-reviewer). 카드는 `line` 유지. (2) `surfaceSunken`은 line을 **surface** 위에 50%(paper 위는 successText 4.5:1 미달). (3) 다크 `inkMuted #A8A49C` 확정. (4) AI 텍스트는 불투명 객체 `AiText`(`asAi`)로만 다루고 `<AiContent>`만 그린다 — `<Text>` children에 넣으면 타입 오류(테스트로 고정). (5) 글꼴은 Pretendard · Pretendard JP TTF 4굵기씩 번들, 한국어 앱의 일본어 문장용으로 둘 다 로드(현재 언어 먼저). 용량이 커서(약 32MB) 서브셋은 P12. (6) 언어 변경 시 Provider 트리를 내리지 않는다(내비게이션 상태 초기화 방지). (7) 데모 배지는 `token` 대신 `inkMuted`(토큰 동전 색과 의미 겹침 방지). (8) 저장은 웹 localStorage · 앱 SecureStore(`src/lib/storage.ts`). (9) 리액트 컴파일러 린트 때문에 shared value는 `.set()`으로 쓴다. (10) 린트: UI 문자열(한글 · 가나 · 한자) JSX 하드코딩 금지, `app/dev`는 GradientHeader 예외, 토큰 검증 테스트는 hex 예외. (11) E2E 워커 1개(폰트 로딩 경합으로 병렬 시 간헐 실패).
 - 확인: Unit(tokens-contrast · ui-i18n · ai-render-types) · E2E(ui-catalog)
 
+## ADR-020 P04 로그인 · 동의 · 가입 구현 결정
+- 날짜: 2026-12-10 · 상태: 채택
+- 결정: (1) 클라이언트는 `AppApi` 인터페이스 + `supabaseApi` + `mockApi`. 최종 결과물이 모의 서버 웹 데모이므로(6시간 모드) `EXPO_PUBLIC_NARU_MOCK=1` 빌드에만 mock이 들어가고, 일반 export에는 없다(`dist`에서 `naru.mock.db` 0건 확인). (2) 네이티브 Apple/Google 로그인은 EXT-02·03 키가 생길 때까지 `provider_unavailable`, 웹은 `signInWithOAuth`. (3) 재가입 차단: 이메일 + 소셜 sub의 HMAC-SHA256 해시(소금은 `naru_server_secrets`), 해시가 없으면 가입 거부(`identity_unavailable`). (4) 설정 변경은 허용 목록 RPC `update_my_settings`(국가·생년월일·성별·닉네임·코호트·학습 언어는 `immutable_field`). (5) 닉네임 중복 확인 RPC `is_nickname_taken`(대소문자 무시). (6) 동의는 가입 완료(`complete_profile`) 때 한 번에 기록. (7) 둘러보기는 메모리만, 쓰기 동작은 `DemoGate`가 막고 가입 시트를 띄움. (8) `app/index.tsx` 삭제 — 시작 경로는 `Gate`가 결정. (9) e2e는 별도 mock 빌드 `dist-e2e`(포트 8091), 워커 2개, 정적 서버 압축 끔.
+- 확인: Unit p04-onboarding · Integration p04-settings-identity · E2E p04-auth
+
 ## 템플릿
 ```
 ## ADR-0NN 제목

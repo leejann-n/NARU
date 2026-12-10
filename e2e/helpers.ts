@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 /** 글꼴(Pretendard)이 모두 로드될 때까지 기다린다 — 로드 전 스크린샷 · 레이아웃 흔들림 방지. */
 const notes = new WeakMap<Page, string[]>();
