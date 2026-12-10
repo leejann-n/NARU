@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { AuthError } from '@/features/auth/api';
 import { LangToggle } from '@/features/auth/LangToggle';
 import { useSession } from '@/features/auth/session';
+import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -49,6 +50,11 @@ export default function Login() {
         </Text>
       </View>
       <View style={styles.actions}>
+        {process.env.EXPO_PUBLIC_NARU_MOCK === '1' ? (
+          <View style={styles.pill}>
+            <Badge kind="demo" label={t('auth.demoPill')} />
+          </View>
+        ) : null}
         <Button testID="login-apple" label={t('auth.apple')} fullWidth loading={busy === 'apple'} disabled={busy !== null} onPress={() => void social('apple')} />
         <Button testID="login-google" label={t('auth.google')} variant="secondary" fullWidth loading={busy === 'google'} disabled={busy !== null} onPress={() => void social('google')} />
         {error ? (
@@ -73,6 +79,7 @@ const styles = StyleSheet.create({
   brand: { alignItems: 'center', gap: space[1], paddingTop: space[10] },
   tagline: { marginTop: space[4] },
   actions: { gap: space[3] },
+  pill: { flexDirection: 'row', justifyContent: 'center', marginBottom: space[1] },
   demo: { alignItems: 'center', gap: space[1] },
   demoBtn: { alignSelf: 'center' },
 });

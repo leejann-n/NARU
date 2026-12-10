@@ -143,6 +143,7 @@
   "auth.email": "メールで続ける",
   "auth.demo": "テストアカウントで見てみる",
   "auth.demoHint": "ログインなしで、見るだけできます。",
+  "auth.demoPill": "デモ版です · どのボタンからでもすぐに入れます",
   "auth.langToggle": "言語を切り替える",
   "auth.email.title": "メールで続ける",
   "auth.email.signIn": "ログイン",
