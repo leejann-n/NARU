@@ -105,6 +105,7 @@ export function ChatScreen() {
         )
       }
     >
+      <Text testID="chat-guide" variant="caption" color="inkMuted" align="center">{t('chat.guide')}</Text>
       {msgs.length === 0 ? <Text variant="body" color="inkMuted" align="center">{t('chat.empty')}</Text> : null}
       {msgs.map((m) => {
         const mine = m.from === me.id;

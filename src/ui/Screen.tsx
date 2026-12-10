@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
@@ -7,8 +7,14 @@ import { IconButton } from './IconButton';
 import { useIsDemo, useIsRestricted } from './demo';
 import { FadeUp } from './motion';
 import { Text } from './Text';
+import { useToastInset } from './Toast';
 import { useTheme } from './theme';
 import { layout, radius, space } from './tokens';
+
+/** 탭 바 높이(app/(tabs)/_layout.tsx와 같다). */
+export const TAB_BAR_HEIGHT = 60;
+/** 하단 CTA 바 높이를 측정하기 전 추정값(버튼 52 + 위 12 + 아래 12). */
+const FOOTER_GUESS = 76;
 
 export interface ScreenProps {
   /** 하단 고정 CTA(안전 영역 포함). 스크롤 밖에 붙어 있어 주 버튼이 밀려나지 않는다. */
@@ -35,6 +41,8 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
   const demo = useIsDemo();
   const restricted = useIsRestricted();
   const insets = useSafeAreaInsets();
+  const [footerH, setFooterH] = useState(FOOTER_GUESS + insets.bottom);
+  useToastInset(footer ? footerH : tabs ? TAB_BAR_HEIGHT + insets.bottom : insets.bottom);
   const header = title || headerRight || onBack ? (
     <View style={styles.header}>
       {onBack ? <IconButton icon={ChevronLeft} label={t('common.back')} onPress={onBack} testID="topbar-back" style={styles.back} /> : null}
@@ -46,7 +54,7 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
   ) : null;
   const pad = { paddingTop: insets.top + space[3], paddingBottom: footer ? space[6] : (tabs ? space[10] : insets.bottom) + space[8] };
   const bar = footer ? (
-    <View style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
+    <View onLayout={(e) => setFooterH(Math.round(e.nativeEvent.layout.height))} style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
   ) : null;
   const body = (
     <FadeUp style={[styles.body, contentStyle]}>

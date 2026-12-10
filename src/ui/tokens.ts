@@ -91,7 +91,9 @@ export const shared = {
 
 // ── 타이포 ──────────────────────────────────────────────
 export type FontWeight = 400 | 500 | 600 | 700 | 800;
-export type TextVariant = 'display' | 'title1' | 'title2' | 'body' | 'callout' | 'caption' | 'micro';
+export type BodyTextVariant = 'display' | 'title1' | 'title2' | 'body' | 'callout' | 'caption' | 'micro';
+/** 본문 7단계 + 브랜드 전용 워드마크(로그인 · 스플래시). */
+export type TextVariant = BodyTextVariant | 'wordmark';
 
 interface TextSpec {
   size: number;
@@ -101,7 +103,7 @@ interface TextSpec {
   tracking: number;
 }
 
-export const textStyles: Record<TextVariant, TextSpec> = {
+export const textStyles: Record<BodyTextVariant, TextSpec> = {
   display: { size: 34, lineHeight: 40, weight: 800, tracking: -0.025 },
   title1: { size: 26, lineHeight: 32, weight: 700, tracking: -0.02 },
   title2: { size: 20, lineHeight: 26, weight: 700, tracking: -0.015 },
@@ -110,6 +112,13 @@ export const textStyles: Record<TextVariant, TextSpec> = {
   caption: { size: 13, lineHeight: 18, weight: 400, tracking: 0 },
   micro: { size: 11, lineHeight: 14, weight: 600, tracking: 0.02 },
 };
+
+/** 브랜드 전용(7단계 밖). 48~56px. */
+export const brandStyles: Record<'wordmark', TextSpec> = {
+  wordmark: { size: 52, lineHeight: 60, weight: 800, tracking: -0.03 },
+};
+
+export const specOf = (v: TextVariant): TextSpec => (v === 'wordmark' ? brandStyles.wordmark : textStyles[v]);
 
 const WEIGHT_NAME: Record<FontWeight, string> = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold' };
 

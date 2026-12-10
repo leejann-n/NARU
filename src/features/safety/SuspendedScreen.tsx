@@ -71,8 +71,10 @@ export function SuspendedScreen() {
         )}
       </View>
 
-      <Button testID="suspended-logout" variant="secondary" fullWidth label={t('suspended.signOut')} onPress={() => void signOut()} />
-      <Button testID="suspended-delete" variant="danger" fullWidth label={t('settings.deleteAccount')} onPress={() => setAskDelete(true)} />
+      <View style={styles.actions}>
+        <Button testID="suspended-logout" variant="secondary" fullWidth label={t('suspended.signOut')} onPress={() => void signOut()} />
+        <Button testID="suspended-delete" variant="danger" fullWidth label={t('settings.deleteAccount')} onPress={() => setAskDelete(true)} />
+      </View>
       <DeleteAccountSheet visible={askDelete} onClose={() => setAskDelete(false)} />
       {api.demoTools ? <DemoToolsSection tools={api.demoTools} /> : null}
     </Screen>
@@ -82,8 +84,9 @@ export function SuspendedScreen() {
 const styles = StyleSheet.create({
   icon: { alignItems: 'center' },
   info: { gap: space[3] },
-  line: { flexDirection: 'row', gap: space[3] },
-  label: { width: 56 },
+  line: { flexDirection: 'row', alignItems: 'baseline', gap: space[3] },
+  actions: { gap: space[3] },
+  label: { width: 64 },
   flex: { flex: 1 },
   stack: { gap: space[3] },
 });

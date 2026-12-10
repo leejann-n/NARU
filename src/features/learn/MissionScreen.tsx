@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bookmark, ChevronDown, ChevronUp, Flag, Heart, Play } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Play } from 'lucide-react-native';
 import { VOICE_CONSENT } from '@/core/constants';
 import { useSession } from '@/features/auth/session';
 import { useRecorder } from '@/features/daily/useRecorder';
@@ -163,14 +163,15 @@ export function MissionScreen() {
                     {rec.problem ? <Text variant="callout" color="dangerText" align="center">{rec.problem === 'short' ? t('daily.tooShort') : rec.problem === 'denied' ? t('daily.micDenied') : t('daily.micUnavailable')}</Text> : null}
                   </View>
                 ) : (
-                  <View style={styles.row}>
-                    <PressableScale testID="speak-play" accessibilityRole="button" accessibilityLabel={t('daily.playMine')} onPress={rec.togglePlay} style={[styles.play, { backgroundColor: c.surfaceSunken, borderColor: c.lineStrong }]}>
+                  <View style={styles.actions}>
+                    <PressableScale testID="speak-play" accessibilityRole="button" accessibilityLabel={t('daily.playMine')} onPress={rec.togglePlay} style={[styles.play, styles.eq, { backgroundColor: c.surfaceSunken, borderColor: c.lineStrong }]}>
                       <Play size={16} color={c.ink} fill={c.ink} />
                       <Text variant="callout">{t('audio.play')}</Text>
                     </PressableScale>
-                    <Button testID="speak-again" variant="ghost" label={t('daily.rerecord')} onPress={rec.reset} />
+                    <Button testID="speak-again" variant="ghost" style={styles.eq} label={t('daily.rerecord')} onPress={rec.reset} />
                     <Button
                       testID="speak-submit"
+                      style={styles.eq}
                       label={t('daily.submit')}
                       onPress={() => guard('record', () => {
                         if (!rec.take || !profile) return;
@@ -210,10 +211,10 @@ export function MissionScreen() {
               </View>
               <Text variant="body" lang={lang}>{a.text}</Text>
               <Text variant="caption" color="inkMuted">{locale === 'ja' ? a.note.ja : a.note.ko}</Text>
-              <View style={styles.row}>
-                <Button testID="answer-bookmark" variant="ghost" style={styles.act} icon={Bookmark} label={user && isBookmarked(me.uid, key) ? t('mission.bookmarked') : t('mission.bookmark')} onPress={() => guard('save', () => toggleBookmark(me.uid, key))} />
-                <Button testID="answer-thank" variant="ghost" style={styles.act} icon={Heart} label={user && learnState(me.uid).thanked.includes(a.id) ? t('mission.thanked') : t('mission.thank')} disabled={user && learnState(me.uid).thanked.includes(a.id)} onPress={() => guard('thank', () => thankAnswer(me.uid, a.id))} />
-                <Button testID="answer-report" variant="ghost" style={styles.act} icon={Flag} label={t('mission.report')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.person.id, targetName: a.person.nickname, snapshot: a.text }))} />
+              <View style={styles.actions}>
+                <Button testID="answer-bookmark" variant="ghost" style={styles.act} label={user && isBookmarked(me.uid, key) ? t('mission.bookmarked') : t('mission.bookmark')} onPress={() => guard('save', () => toggleBookmark(me.uid, key))} />
+                <Button testID="answer-thank" variant="ghost" style={styles.act} label={user && learnState(me.uid).thanked.includes(a.id) ? t('mission.thanked') : t('mission.thank')} disabled={user && learnState(me.uid).thanked.includes(a.id)} onPress={() => guard('thank', () => thankAnswer(me.uid, a.id))} />
+                <Button testID="answer-report" variant="ghost" style={styles.act} label={t('mission.report')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.person.id, targetName: a.person.nickname, snapshot: a.text }))} />
               </View>
             </Card>
           );
@@ -234,7 +235,9 @@ export function MissionScreen() {
 }
 
 const styles = StyleSheet.create({
-  act: { paddingHorizontal: space[2], minHeight: 44 },
+  act: { flex: 1, paddingHorizontal: space[2], minHeight: 44 },
+  eq: { flex: 1, minHeight: 44, paddingHorizontal: space[2] },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   stack: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
   center: { alignItems: 'center', gap: space[3] },

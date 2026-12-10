@@ -109,13 +109,12 @@ export function ResultsScreen() {
             </Card>
           );
         })}
-        <Button fullWidth testID="results-to-eval" label={t('results.toEvaluate')} onPress={() => router.push('/evaluate')} />
       </View>
     );
   })();
 
   return (
-    <Screen testID="screen-results" onBack={() => router.back()} title={t('results.title')}>
+    <Screen testID="screen-results" footer={list && list.length > 0 ? <Button fullWidth testID="results-to-eval" label={t('results.toEvaluate')} onPress={() => router.push('/evaluate')} /> : undefined} onBack={() => router.back()} title={t('results.title')}>
       {body}
       <ReportSheet target={report} onClose={() => setReport(null)} />
       <Sheet visible={!!del} onClose={() => setDel(null)} title={t('results.deleteTitle')} testID="delete-sheet">

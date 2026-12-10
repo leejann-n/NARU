@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   item: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: 20, borderWidth: 1 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  decisions: { gap: space[2] },
+  decisions: { gap: space[3] },
 });

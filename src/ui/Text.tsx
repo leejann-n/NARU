@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
 import { useTheme } from './theme';
-import { light, shared, textStyles, type FontWeight, type Palette, type TextVariant, type UiLocale } from './tokens';
+import { light, shared, specOf, type FontWeight, type Palette, type TextVariant, type UiLocale } from './tokens';
 
 export type TextColor = 'ink' | 'inkMuted' | 'successText' | 'dangerText' | 'primaryFg' | 'white' | 'fixedInk';
 
@@ -18,7 +18,7 @@ export interface TextProps extends Omit<RNTextProps, 'children'> {
 /** 글자는 3장의 7단계 스타일만. 숫자는 항상 tabular-nums. 시스템 글자 크기 130%까지. */
 export function Text({ variant = 'body', color = 'ink', align, weight, lang, style, children, ...rest }: TextProps) {
   const { c, font } = useTheme();
-  const s = textStyles[variant];
+  const s = specOf(variant);
   const fill = color === 'white' ? shared.white : color === 'fixedInk' ? light.ink : c[color as keyof Palette];
   return (
     <RNText

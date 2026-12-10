@@ -55,12 +55,12 @@ export function SlangScreen() {
             <Text variant="body" color="white">{locale === 'ja' ? s.meaning_ja : s.meaning_ko}</Text>
             <Text variant="caption" color="white">{`${t('slang.example')}: ${s.example}`}</Text>
             <Text variant="caption" color="white">{t('slang.count', { n: Math.min(s.count, 3) })}</Text>
-            <View style={styles.row}>
-              <Button testID={`slang-save-${s.id}`} variant="inverse" style={{ minHeight: 44 }} label={s.saved ? t('slang.saved') : t('slang.save')} onPress={() => guard('save', () => saveSlang(me.uid, s.id))} />
+            <View style={styles.actions}>
+              <Button testID={`slang-save-${s.id}`} variant="inverse" style={styles.act} label={s.saved ? t('slang.saved') : t('slang.save')} onPress={() => guard('save', () => saveSlang(me.uid, s.id))} />
               {canConfirm ? (
                 <Button
                   testID={`slang-confirm-${s.id}`}
-                  variant="inverse" style={{ minHeight: 44 }}
+                  variant="inverse" style={styles.act}
                   label={s.confirmedByMe ? t('slang.confirmed') : t('slang.confirm')}
                   disabled={s.confirmedByMe}
                   onPress={() => guard('answer', () => {
@@ -80,4 +80,6 @@ export function SlangScreen() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
   card: { gap: space[2] },
+  actions: { flexDirection: 'row', gap: space[2], marginTop: space[2] },
+  act: { flex: 1, minHeight: 44, paddingHorizontal: space[3] },
 });

@@ -38,7 +38,7 @@ export default function Login() {
     <Screen testID="screen-login" scroll={false} contentStyle={styles.body}>
       <TopBar right={<LangToggle />} />
       <View style={styles.brand}>
-        <Text variant="display" accessibilityRole="header">
+        <Text variant="wordmark" accessibilityRole="header">
           NARU
         </Text>
         <Text variant="title2" color="inkMuted" lang="ja">

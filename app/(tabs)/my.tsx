@@ -53,6 +53,7 @@ export default function My() {
   const doneCount = u.dailyDone.length + Object.keys(l.done).length;
   const helpedCount = (ledgerOf(u.ledger, 'pool').length) + l.nativeAnswered.length;
   const gotHelp = recs.reduce((n, r) => n + r.evaluations.length, 0);
+  const recent = (u.ledger ?? []).slice(0, 3);
   const entries = (u.ledger ?? []).filter((e) => e.currency === cur);
 
   return (
@@ -77,8 +78,19 @@ export default function My() {
         <Stat testID="stat-help" icon={Star} value={gotHelp} label={t('my.stat.help')} />
       </View>
 
+      <View style={styles.recent}>
+        <Text variant="title2" accessibilityRole="header">{t('my.recent')}</Text>
+        {recent.length === 0 ? <Text variant="caption" color="inkMuted" testID="my-recent-empty">{t('my.recent.empty')}</Text> : (
+          <View testID="my-recent">
+            {recent.map((e, i) => (
+              <ListRow key={e.id} title={t(reasonKey(e.reason))} subtitle={relativeTime(e.at, t)} value={`${e.amount > 0 ? '+' : ''}${e.amount} ${e.currency.toUpperCase()}`} last={i === recent.length - 1} />
+            ))}
+          </View>
+        )}
+      </View>
+
       <View>
-        <Accordion testID="acc-history" title={t('my.history')}>
+        <Accordion testID="acc-history" defaultOpen title={t('my.history')}>
           {doneCount === 0 ? <Text variant="caption" color="inkMuted">{t('my.history.empty')}</Text> : (
             <View>
               {u.dailyDone.slice(-5).reverse().map((d) => <ListRow key={d} title={t('reason.daily')} value={d} />)}
@@ -142,6 +154,7 @@ function Stat({ icon: Icon, value, label, testID }: { icon: typeof Flame; value:
 }
 
 const styles = StyleSheet.create({
+  recent: { gap: space[2] },
   flex: { flex: 1, gap: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
   profile: { flexDirection: 'row', alignItems: 'center', gap: space[4] },

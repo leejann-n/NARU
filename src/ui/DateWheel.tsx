@@ -49,6 +49,8 @@ function Column({ items, selected, startAt, onSelect, label, testID }: ColumnPro
 
   return (
     <View style={styles.col}>
+      {/* 가운데 선택 띠: 배경 면 + 위아래 선 (스크롤 뒤에 깔린다) */}
+      <View pointerEvents="none" style={[styles.band, { borderColor: c.lineStrong, backgroundColor: c.surfaceSunken }]} />
       <ScrollView
         ref={ref}
         testID={testID}
@@ -77,16 +79,15 @@ function Column({ items, selected, startAt, onSelect, label, testID }: ColumnPro
                 haptics.selection();
                 onSelect(it.value);
               }}
-              style={styles.item}
+              style={[styles.item, on && { backgroundColor: c.surfaceSunken, borderRadius: radius.input }]}
             >
-              <Text variant="callout" color={on ? 'ink' : 'inkMuted'} weight={on ? 800 : 500}>
+              <Text variant="callout" color={on ? 'ink' : 'inkMuted'} weight={on ? 800 : 400}>
                 {it.label}
               </Text>
             </Pressable>
           );
         })}
       </ScrollView>
-      <View pointerEvents="none" style={[styles.band, { borderColor: c.lineStrong }]} />
     </View>
   );
 }

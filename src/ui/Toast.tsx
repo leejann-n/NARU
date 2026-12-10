@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useId, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CircleCheck, Info } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeOut, useReducedMotion } from 'react-native-reanimated';
@@ -11,17 +11,37 @@ export type ToastKind = 'success' | 'info';
 
 interface ToastApi {
   show: (message: string, kind?: ToastKind) => void;
+  /** 화면이 가리는 하단 영역(하단 CTA 바 · 탭 바) 높이를 알린다. 가장 나중에 등록한 화면이 이긴다. */
+  setInset: (id: string, px: number | null) => void;
 }
 
-const Ctx = createContext<ToastApi>({ show: () => {} });
+const Ctx = createContext<ToastApi>({ show: () => {}, setInset: () => {} });
 
-/** 하단 토스트, 2.4초. 성공이면 success 햅틱. */
+/** Screen이 쓴다: 이 화면의 하단 고정 영역 높이. 토스트는 항상 그 바로 위에 뜬다. */
+export function useToastInset(px: number) {
+  const { setInset } = useContext(Ctx);
+  const id = useId();
+  useEffect(() => {
+    setInset(id, px);
+    return () => setInset(id, null);
+  }, [id, px, setInset]);
+}
+
+/** 하단 토스트, 2.4초. 하단 CTA 바 · 탭 바 바로 위에 뜬다. 성공이면 success 햅틱. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { c } = useTheme();
   const reduce = useReducedMotion();
   const [toast, setToast] = useState<{ id: number; message: string; kind: ToastKind } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
+  const insets = useRef(new Map<string, number>());
+  const [inset, setInsetState] = useState(0);
+  const setInset = useCallback((id: string, px: number | null) => {
+    if (px === null) insets.current.delete(id);
+    else insets.current.set(id, px);
+    const last = [...insets.current.values()].pop() ?? 0;
+    setInsetState(last);
+  }, []);
 
   const show = useCallback((message: string, kind: ToastKind = 'info') => {
     if (timer.current) clearTimeout(timer.current);
@@ -32,14 +52,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
-  const api = useMemo(() => ({ show }), [show]);
+  const api = useMemo(() => ({ show, setInset }), [show, setInset]);
   const Icon = toast?.kind === 'success' ? CircleCheck : Info;
 
   return (
     <Ctx.Provider value={api}>
       {children}
       {toast ? (
-        <View pointerEvents="none" style={styles.host}>
+        <View pointerEvents="none" style={[styles.host, { bottom: inset + space[3] }]}>
           <Animated.View
             key={toast.id}
             entering={reduce ? undefined : FadeInDown.duration(200)}
@@ -62,6 +82,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(Ctx);
 
 const styles = StyleSheet.create({
-  host: { position: 'absolute', left: 0, right: 0, bottom: 96, alignItems: 'center', paddingHorizontal: layout.screenX },
+  host: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: layout.screenX },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingHorizontal: space[5], borderRadius: radius.pill },
 });

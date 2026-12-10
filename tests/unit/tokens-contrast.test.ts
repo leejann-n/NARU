@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { blend, contrastRatio, leagueGradientCheck, meetsLargeText, meetsNonText, meetsText } from '../../src/core/contrast';
-import { dark, light, palettes, shared, textStyles, fontFamily, FONT_WEIGHTS, resolveTheme, space, radius } from '../../src/ui/tokens';
+import { dark, light, palettes, shared, textStyles, brandStyles, fontFamily, FONT_WEIGHTS, resolveTheme, space, radius } from '../../src/ui/tokens';
 
 const THEMES = [['라이트', light], ['다크', dark]] as const;
 
@@ -71,7 +71,12 @@ test('토큰: 6색 기본값은 기획서 고정값', () => {
   assert.deepEqual(Object.keys(palettes), ['light', 'dark']);
 });
 
-test('토큰: 타이포 7단계 크기/행간/굵기', () => {
+test('토큰: 브랜드 워드마크는 7단계 밖, 48~56px', () => {
+  assert.ok(brandStyles.wordmark.size >= 48 && brandStyles.wordmark.size <= 56);
+  assert.ok(!('wordmark' in textStyles));
+});
+
+test('토큰: 본문 타이포 7단계 크기/행간/굵기', () => {
   assert.deepEqual(Object.keys(textStyles), ['display', 'title1', 'title2', 'body', 'callout', 'caption', 'micro']);
   assert.deepEqual([textStyles.display.size, textStyles.display.lineHeight, textStyles.display.weight], [34, 40, 800]);
   assert.deepEqual([textStyles.body.size, textStyles.body.lineHeight, textStyles.body.weight], [16, 24, 400]);

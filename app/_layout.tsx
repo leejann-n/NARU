@@ -31,7 +31,7 @@ function Gate() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: 'fade' }} />
       {!allowed ? (
         <View style={[StyleSheet.absoluteFill, styles.splash, { backgroundColor: c.paper }]} accessibilityLabel={t('splash.loading')}>
-          <Text variant="display">NARU</Text>
+          <Text variant="wordmark">NARU</Text>
         </View>
       ) : null}
       <MinorNotice />

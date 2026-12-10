@@ -1,9 +1,10 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
 import { IconButton } from '@/ui/IconButton';
 import { useTheme } from '@/ui/theme';
+import { useToastInset } from '@/ui/Toast';
 import { layout, space } from '@/ui/tokens';
 
 export interface ChatShellProps {
@@ -23,6 +24,8 @@ export function ChatShell({ testID, onBack, title, right, top, children, footer 
   const { c, t } = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef<ScrollViewInstance>(null);
+  const [footerH, setFooterH] = useState(72 + insets.bottom);
+  useToastInset(footerH);
   return (
     <View testID={testID} style={[styles.root, { backgroundColor: c.paper, paddingTop: insets.top + space[2] }]}>
       <View style={styles.header}>
@@ -34,7 +37,7 @@ export function ChatShell({ testID, onBack, title, right, top, children, footer 
       <ScrollView ref={ref} style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onContentSizeChange={() => ref.current?.scrollToEnd({ animated: true })}>
         {children}
       </ScrollView>
-      <View style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
+      <View onLayout={(e) => setFooterH(Math.round(e.nativeEvent.layout.height))} style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
     </View>
   );
 }

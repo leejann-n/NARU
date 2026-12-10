@@ -121,7 +121,6 @@ export function LeagueScreen() {
       <View style={styles.who}>
         <View style={styles.nameLine}>
           <Text variant="callout" numberOfLines={1} style={styles.name}>{FLAG[r.country]} {r.nickname}{r.isMe ? ` ${t('league.me')}` : ''}</Text>
-          {r.demo ? <Badge kind="demo" label={t('badge.demo')} /> : null}
         </View>
         <Text variant="micro" color="inkMuted">{r.onlyMe ? t('league.onlyMe') : t(`profile.level.${r.level === 'advanced' ? 'intermediate_plus' : r.level}` as TKey)}</Text>
       </View>
@@ -150,6 +149,7 @@ export function LeagueScreen() {
         </GradientHeader>
 
         <View style={styles.pad}>
+          {rows.some((r) => r.demo) ? <Text testID="league-demo-note" variant="caption" color="inkMuted">{t('league.allDemo')}</Text> : null}
           {rows.length === 0 ? <EmptyState title={t('league.empty')} /> : (
             <Card style={styles.list} testID="league-list">
               {rows.map((r, i) => row(r, i === rows.length - 1 && !outside))}

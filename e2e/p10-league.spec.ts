@@ -8,7 +8,7 @@ test('(18) 리그: 순위 · 국가 합계 · 데모 배지 · 통합 탭 · 점
   await expect(page.getByTestId('screen-league')).toBeVisible();
   await expect(page.getByTestId('league-row-me')).toBeVisible();
   await expect(page.getByTestId('league-row-me')).toContainText('(나)');
-  await expect(page.getByTestId('league-list').getByText('데모').first()).toBeVisible();   // 다른 참가자는 데모 배지
+  await expect(page.getByTestId('league-demo-note')).toContainText('데모');   // 전원 데모 → 헤더 아래 한 줄 (ADR-024)
   await expect(page.getByTestId('league-pill')).toContainText('위');
   await expect(page.getByTestId('country-card')).toContainText('한국');
   await expect(page.getByTestId('country-card')).toContainText('데모 데이터');

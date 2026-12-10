@@ -21,6 +21,8 @@ export interface ListRowProps {
 
 export function ListRow({ title, subtitle, icon: Icon, value, chevron, done, onPress, last, style, testID }: ListRowProps) {
   const { c } = useTheme();
+  /** 눌러서 이동하는 행은 기본으로 › 를 붙인다. */
+  const showChevron = chevron ?? (!!onPress && !done);
   const body = (
     <>
       {Icon ? (
@@ -44,7 +46,7 @@ export function ListRow({ title, subtitle, icon: Icon, value, chevron, done, onP
         </Text>
       ) : null}
       {done ? <Check size={18} strokeWidth={2.5} color={c.success} /> : null}
-      {chevron ? <ChevronRight size={18} strokeWidth={icon.stroke} color={c.inkMuted} /> : null}
+      {showChevron ? <ChevronRight size={18} strokeWidth={icon.stroke} color={c.inkMuted} /> : null}
     </>
   );
   const rowStyle = [styles.row, !last && { borderBottomWidth: 1, borderBottomColor: c.line }, style];
