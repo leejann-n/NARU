@@ -7,6 +7,7 @@ import { addDays, kstDate, kstWeekStart } from '@/lib/time';
 import { getItem, setItem } from '@/lib/storage';
 import { clearClips } from './audioStore';
 import { DEMO_ACCOUNTS } from './seed';
+import type { SocialData } from './social';
 
 const KEY = 'naru.mock.world';
 
@@ -51,6 +52,8 @@ export interface LearnState {
   /** 원어민으로서 쓴 답변 id (미션 id) */
   nativeAnswered: string[];
   thanked: string[];
+  /** AI 교정에서 '추가'한 표현(P09) */
+  phrases?: { id: string; text: string; note: string }[];
 }
 
 export type Scores = Record<'pronunciation' | 'intonation' | 'speed' | 'naturalness', number>;
@@ -94,6 +97,8 @@ export interface World {
   recordings: Recording[];
   /** 사용자별로 이미 평가한 풀 녹음 id */
   evaluated: Record<string, string[]>;
+  /** 교류(P09): 추천 · 신청 · 친구 · 채팅 · AI · 질문. 처음 쓸 때 만든다. */
+  social?: SocialData;
 }
 
 let world: World = { v: 1, users: {}, recordings: [], evaluated: {} };
@@ -299,6 +304,10 @@ export function homeSummary(uid: string, rev = 0): HomeSummary {
 
 // ── 녹음 · 평가 (D-01 ~ D-05) 저장소 접근 ────────────────
 export const getWorld = (): World => world;
+/** 화면을 다시 그리게 하지 않고 저장만(읽기 중 처음 만드는 시드용). */
+export function persistQuiet(): void {
+  void persist();
+}
 export function touchWorld(): void {
   void persist();
   emit();

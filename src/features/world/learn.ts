@@ -163,10 +163,11 @@ export function confirmSlang(uid: string, nativeLang: Language, id: string): 'ok
   return 'ok';
 }
 
-export function savedExpressions(uid: string): { missions: { m: MissionSeed; key: string }[]; slang: SeedSlang[] } {
+export function savedExpressions(uid: string): { missions: { m: MissionSeed; key: string }[]; slang: SeedSlang[]; phrases: { id: string; text: string; note: string }[] } {
   const l = learnState(uid);
   return {
     missions: l.bookmarks.map((key) => ({ key, m: missionById(key.split(':')[0]!)! })).filter((x) => x.m),
     slang: SLANG.filter((s) => l.slangSaved.includes(s.id)),
+    phrases: l.phrases ?? [],
   };
 }

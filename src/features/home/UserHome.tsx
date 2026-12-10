@@ -147,7 +147,7 @@ export function UserHome() {
       <Section title={t('home.ai')}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chars}>
           {chars.map((a) => (
-            <PressableScale key={a.id} testID={`ai-${a.id}`} accessibilityRole="button" accessibilityLabel={locale === 'ja' ? a.name_ja : a.name_ko} onPress={() => router.push('/exchange')} style={styles.char}>
+            <PressableScale key={a.id} testID={`ai-${a.id}`} accessibilityRole="button" accessibilityLabel={locale === 'ja' ? a.name_ja : a.name_ko} onPress={() => router.push({ pathname: '/ai/[id]', params: { id: a.id } })} style={styles.char}>
               <View style={[styles.avatar, { backgroundColor: c.surfaceSunken, borderColor: c.line }]}>
                 <Sparkles size={22} color={c.ink} strokeWidth={icon.stroke} />
               </View>

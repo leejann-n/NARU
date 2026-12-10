@@ -44,3 +44,18 @@ export function rankCandidates(me: MatchSeeker, list: readonly MatchCandidate[],
         a.id.localeCompare(b.id),
     );
 }
+
+/** X-02 추천 이유: 공통 관심사 · 상대가 잘 아는 것 · 내가 알려줄 수 있는 것. 나이 · 성별 · 외모는 이유가 될 수 없다. */
+export type RecommendationReasons = { common: string[]; theyKnow: string[]; iCanTeach: string[] };
+export function recommendationReasons(
+  me: { interests: readonly string[]; canTeach?: readonly string[] },
+  cand: { interests: readonly string[] },
+): RecommendationReasons {
+  const common = me.interests.filter((i) => cand.interests.includes(i));
+  return {
+    common,
+    // 내가 궁금한 걸 잘 알아요: 상대가 모국어로 이야기할 수 있는 관심사(내 관심사 우선)
+    theyKnow: [...common, ...cand.interests.filter((i) => !common.includes(i))].slice(0, 2),
+    iCanTeach: (me.canTeach?.length ? [...me.canTeach] : [...me.interests]).slice(0, 2),
+  };
+}

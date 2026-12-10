@@ -104,6 +104,8 @@ export const AI_CHARACTERS: SeedAiCharacter[] = [
   { id: 'ai-guide', name_ko: '길 안내 소라', name_ja: '道案内 ソラ', role_ko: '길 묻기 연습', role_ja: '道をたずねる練習', minor_ok: true, language: 'ja' },
   { id: 'ai-friend', name_ko: '수다 친구 미나', name_ja: 'おしゃべり友だち ミナ', role_ko: '일상 대화', role_ja: '日常会話', minor_ok: false, language: 'ko' },
   { id: 'ai-biz', name_ko: '회사 선배 다카하시', name_ja: '会社の先輩 高橋', role_ko: '비즈니스 표현', role_ja: 'ビジネス表現', minor_ok: false, language: 'ja' },
+  { id: 'ai-kenta', name_ko: '켄타', name_ja: 'ケンタ', role_ko: '아키하바라 · 애니', role_ja: '秋葉原 · アニメ', minor_ok: true, language: 'ja' },
+  { id: 'ai-yuna', name_ko: '유나', name_ja: 'ユナ', role_ko: 'K-POP 팬 · 일상 대화', role_ja: 'K-POPファン · 日常会話', minor_ok: true, language: 'ko' },
 ];
 
 export type DemoAccountKey = 'kr_adult' | 'jp_adult' | 'kr_minor' | 'admin';

@@ -148,6 +148,12 @@
 - 결정: (1) 화면 데이터는 `src/features/world`(seed · store)에서 읽고 쓴다. 토큰 · XP · 연속 학습 · 알림 · (이후) 녹음 · 평가 · 친구 · 채팅 · 리그가 여기에 있고 `localStorage`(`naru.mock.world`)에 남는다. 규칙(연속 일수 · 보상 키 · 알림 payload 검사)은 `src/core`를 그대로 쓴다. (2) 서버 RPC · RLS · Integration 테스트는 그대로 두며, 화면의 실서버(supabaseApi) 연결은 데모 이후로 미룬다(이월). (3) 데모 계정 4개(한국 성인 · 일본 성인 · 한국 미성년 · 관리자)는 mockApi가 항상 만든다. 설정 맨 아래 "데모 도구"에서 전환 · 초기화. (4) 미성년 ↔ 성인은 시드 사람 목록에서도 섞이지 않는다(`peopleFor`). (5) 리액트 컴파일러가 외부 저장소 읽기를 재사용하지 않도록 읽기 함수에 `rev`(세상 변경 번호)를 넘긴다. (6) 홈은 제목 대신 날짜 줄이 heading(접근성).
 - 확인: E2E p05-home
 
+## ADR-022 P09 교류 · AI 캐릭터 구현 결정
+- 날짜: 2026-12-10 · 상태: 채택
+- 결정: (1) 추천 · 신청 · 친구 · 채팅 · AI 기록 · 질문은 모의 세상(`world.social`, `src/features/world/social.ts`)에 두고, 판정은 `src/core`(matching · limits · exchange · chatSafety)를 그대로 쓴다. (2) 하루 추천 목록은 날짜별로 한 번 정렬해 저장하고(10명 + 토큰 묶음 × 5), 11번째부터 `LockedCard`. 추천 이유는 공통 관심사 · 상대가 잘 아는 것 · 내가 알려줄 수 있는 것뿐이며 입력 타입에 나이 · 성별 · 외모가 없다. (3) 데모 사람은 그룹 · 언어 짝마다 16명(`EXCHANGE_PEOPLE`) — 하루 10 + 5명을 채우기 위함. 데모 상대는 신청 4초 뒤 수락, 메시지 2.2초 뒤 답장, 질문 6초 뒤 같은 그룹 원어민 2명이 답한다(전부 `데모` 배지). (3-1) 처음 교류 화면을 열면 데모 계정마다 "이미 친구 1명 + 받은 신청 1건"이 시드된다(받은 신청은 알림 없이). (4) 연락처 감지는 SQL `naru_contact_kinds`/`naru_chat_safety`로 구현해 TS `detectContact`와 같은 케이스표(`chat-safety.json`, SQL 41건)로 검증하고 `send_message`의 임시 정규식을 교체. 성인 경고는 UX(보내기 전 시트)이고 서버는 성인을 막지 않는다. 읽기 전용 채팅(그룹 변경 · 차단 · 정지)은 이유를 화면에 밝히지 않는다. (5) AI: Edge Function `ai-chat` · `ai-translate`(Claude `claude-haiku-5-5`, 키는 비밀값)를 작성했고, 키가 없으면(EXT-04) 503 `ai_unavailable`. 앱은 `AiProvider`(`scriptedProvider`, 캐릭터별 대본 · 교정 사전 · 거절 규칙)로 같은 응답 모양 `{reply, translation, correction?}`을 받는다. 번역 사전에 없는 문장은 "(데모 번역)" 접두. (6) AI 사용량 60건은 서버 함수 `naru_ai_reserve(user, cached)`가 센다(service_role 전용, 캐시된 번역은 항상 허용 · 세지 않음). 캐릭터 대화 1턴 = 1건(번역 · 교정은 같은 응답에 들어 있어 추가로 세지 않음), 해석 보기는 새로 만들 때만 1건. (7) 모든 AI 말풍선 · 번역 · 교정은 `<AiContent>`로 그려 배지가 붙는다(교정 카드는 본문과 설명에 각각 배지). (8) `ask_natives`: 같은 그룹에만 보이는 질문(`cohort_scope`)을 `/question/[id]`로 보여 주고, 해당 언어 원어민만 답할 수 있다(+3 토큰 · +10 XP, 대상 = 질문 id). (9) 차단은 모의 세상에서 추천 · 친구 목록 · 채팅 입력에서 상대를 뺀다(차단 목록 화면 · 신고는 P11). (10) `ProfileCard`를 기획서대로 확장(사람+ 아이콘, 국기 · 오늘 n/10 · 이유 슬롯 · 비용 문구). (11) 매칭 모달은 `WorldWatcher`가 어느 화면에서든 띄운다.
+- 리뷰 후 추가: (12) 질문 · 답변도 미성년 연락처 차단(0014, `ask_natives` · `submit_mission_answer`), 성인 경고는 화면. (13) 원어민에게 물어보기에는 내가 쓴 문장만 올리고 AI 교정문은 올리지 않는다(AI 표시 없이 게시되는 것을 막음). (14) 차단은 친구 목록 · 매칭 · 질문 · 답변에서 양방향. (15) 다른 그룹 사람의 채팅 주소는 "없는 사람"으로 보인다.
+- 확인: Unit p09-exchange(14) · Integration p09-ai-usage(4) + sql-cases chat-safety(41) · E2E p09-exchange(5)
+
 ## 템플릿
 ```
 ## ADR-0NN 제목

@@ -1,5 +1,5 @@
-import { Placeholder } from '@/ui/Placeholder';
+import { ExchangeScreen } from '@/features/exchange/ExchangeScreen';
 
-export default function Screen() {
-  return <Placeholder titleKey="screen.exchange.title" tabs />;
+export default function Exchange() {
+  return <ExchangeScreen />;
 }

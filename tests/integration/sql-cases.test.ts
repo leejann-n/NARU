@@ -113,3 +113,23 @@ for (const c of mod.cases) {
     });
   });
 }
+
+// X-09: 연락처 감지 — TS detectContact와 같은 표(chat-safety.json)를 SQL naru_contact_kinds로도 돌린다.
+type ChatCases = { catch: { text: string; kinds: string[] }[]; clean: string[] };
+const chat = read<ChatCases>('chat-safety.json');
+for (const c of chat.catch) {
+  test(`SQL chat-safety.json catch: ${c.text}`, async () => {
+    const r = await admin((cl) => cl.query(`select public.naru_contact_kinds($1) as v`, [c.text]));
+    assert.deepEqual(r.rows[0].v, c.kinds);
+  });
+}
+for (const text of chat.clean) {
+  test(`SQL chat-safety.json clean: ${text}`, async () => {
+    const r = await admin((cl) => cl.query(`select public.naru_contact_kinds($1) as v`, [text]));
+    assert.deepEqual(r.rows[0].v, []);
+  });
+}
+test('SQL chat_safety_decision: 성인은 warn · 미성년은 block · 평범한 말은 allow', async () => {
+  const r = await admin((cl) => cl.query(`select public.naru_chat_safety('010-1234-5678', 'adult') a, public.naru_chat_safety('010-1234-5678', 'minor') m, public.naru_chat_safety('안녕하세요', 'minor') ok`));
+  assert.deepEqual(r.rows[0], { a: 'warn', m: 'block', ok: 'allow' });
+});

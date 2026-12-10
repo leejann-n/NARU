@@ -1,4 +1,7 @@
 import { useRouter } from 'expo-router';
+import { asAi } from '@/ui/aiText';
+import { AiContent } from '@/ui/AiContent';
+import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { ListRow } from '@/ui/ListRow';
 import { Screen, Section } from '@/ui/Screen';
@@ -13,8 +16,8 @@ export default function Saved() {
   const me = useMe();
   const lang = me.profile?.learning_language ?? 'ja';
   void me.rev;
-  const s = me.ready ? savedExpressions(me.uid) : { missions: [], slang: [] };
-  const empty = s.missions.length === 0 && s.slang.length === 0;
+  const s = me.ready ? savedExpressions(me.uid) : { missions: [], slang: [], phrases: [] };
+  const empty = s.missions.length === 0 && s.slang.length === 0 && s.phrases.length === 0;
   return (
     <Screen testID="screen-saved" title={t('saved.title')} onBack={() => router.back()}>
       {empty ? <EmptyState testID="saved-empty" title={t('saved.empty')} body={t('saved.emptyBody')} /> : null}
@@ -33,6 +36,15 @@ export default function Saved() {
         <Section title={t('saved.sectionSlang')}>
           {s.slang.map((x, i) => (
             <ListRow key={x.id} testID="saved-slang" title={x.term} subtitle={locale === 'ja' ? x.meaning_ja : x.meaning_ko} last={i === s.slang.length - 1} />
+          ))}
+        </Section>
+      ) : null}
+      {s.phrases.length ? (
+        <Section title={t('saved.sectionPhrase')}>
+          {s.phrases.map((p) => (
+            <Card key={p.id} testID="saved-phrase">
+              <AiContent value={asAi(p.text, 'correction')} />
+            </Card>
           ))}
         </Section>
       ) : null}
