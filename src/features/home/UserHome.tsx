@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, Check, ChevronDown, ChevronUp, Coins, Flame, Mic, Sparkles, Users } from 'lucide-react-native';
+import { Bell, Check, ChevronDown, ChevronRight, ChevronUp, Coins, Flame, Mic, Sparkles, Users } from 'lucide-react-native';
 import { haptics } from '@/lib/haptics';
 import { kstDate } from '@/lib/time';
 import { AiBadge } from '@/ui/AiBadge';
@@ -118,6 +118,11 @@ export function UserHome() {
         <TaskRow testID="task-daily" title={t('home.task.daily')} done={s.dailyDone} onPress={() => router.push('/daily')} />
         <TaskRow testID="task-mission" title={t('home.task.mission', { title: missionTitle })} done={s.missionDone} onPress={() => router.push('/learn')} />
       </Section>
+
+      <PressableScale testID="home-results" accessibilityRole="button" accessibilityLabel={t('home.results')} onPress={() => router.push('/daily/results')} style={[styles.task, { borderColor: c.line, backgroundColor: c.surface }]}>
+        <Text variant="callout" style={styles.flex}>{t('home.results')}</Text>
+        <ChevronRight size={18} strokeWidth={icon.stroke} color={c.inkMuted} />
+      </PressableScale>
 
       <View style={styles.twoCol}>
         <Card testID="card-slang" style={styles.half} onPress={() => router.push('/learn')} accessibilityLabel={t('home.slang')}>

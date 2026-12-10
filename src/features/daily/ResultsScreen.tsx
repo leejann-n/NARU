@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ChevronDown, ChevronUp, Heart, Play, Trash2 } from 'lucide-react-native';
+import { EVAL_CRITERIA } from '@/core/constants';
+import { playUri, stopPlayback } from '@/lib/audio';
+import { deleteRecording, getAudio, markHelpful, markThanked, myRecordings, recordingAverage, type Recording } from '@/features/world/recordings';
+import { relativeTime } from '@/features/world/format';
+import { useMe } from '@/features/world/useMe';
+import type { TKey } from '@/i18n';
+import { Badge } from '@/ui/Badge';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { EmptyState } from '@/ui/EmptyState';
+import { PressableScale } from '@/ui/motion';
+import { Screen } from '@/ui/Screen';
+import { ScoreBars } from '@/ui/ScoreBars';
+import { Sheet } from '@/ui/Sheet';
+import { Skeleton } from '@/ui/Skeleton';
+import { Text } from '@/ui/Text';
+import { TopBar } from '@/ui/TopBar';
+import { useToast } from '@/ui/Toast';
+import { useTheme } from '@/ui/theme';
+import { radius, space } from '@/ui/tokens';
+
+/** D-05 내 녹음 결과: 문장 · 평균 · 상태 → 펼치면 듣기 · 공개 범위 · 항목별 막대 · 코멘트 · 도움이 됐어요 · 감사해요 · 삭제. */
+export function ResultsScreen() {
+  const { t, c } = useTheme();
+  const router = useRouter();
+  const toast = useToast();
+  const me = useMe();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [del, setDel] = useState<Recording | null>(null);
+
+  const list = me.ready ? myRecordings(me.uid, me.rev) : null;
+
+  const body = (() => {
+    if (!list) return <View style={styles.stack}><Skeleton height={88} /><Skeleton height={88} /></View>;
+    if (list.length === 0) {
+      return <EmptyState testID="results-empty" title={t('results.empty')} body={t('results.emptyBody')} actionLabel={t('results.emptyCta')} onAction={() => router.replace('/daily')} />;
+    }
+    return (
+      <View style={styles.stack}>
+        {list.map((r) => {
+          const avg = recordingAverage(r);
+          const open = openId === r.id;
+          const status = r.evaluations.length === 0 ? t('results.waiting') : t('results.evaluated', { n: r.evaluations.length });
+          return (
+            <Card key={r.id} testID={`rec-${r.id}`}>
+              <PressableScale testID="rec-toggle" accessibilityRole="button" accessibilityLabel={`${r.sentence}, ${status}`} onPress={() => setOpenId(open ? null : r.id)} style={styles.head}>
+                <View style={styles.flex}>
+                  <Text variant="callout" weight={700} lang={r.language} numberOfLines={1}>{r.sentence}</Text>
+                  <Text variant="caption" color="inkMuted" testID="rec-status">{avg ? `${t('results.average', { n: avg.overall.toFixed(1) })} · ${status}` : status}</Text>
+                </View>
+                {open ? <ChevronUp size={18} color={c.inkMuted} /> : <ChevronDown size={18} color={c.inkMuted} />}
+              </PressableScale>
+              {open ? (
+                <View style={styles.stack}>
+                  <View style={styles.row}>
+                    <PressableScale
+                      testID="rec-play"
+                      accessibilityRole="button"
+                      accessibilityLabel={t('daily.playMine')}
+                      onPress={() => {
+                        const uri = getAudio(r.id);
+                        if (!uri) return toast.show(t('results.noAudio'));
+                        stopPlayback();
+                        playUri(uri);
+                      }}
+                      style={[styles.play, { backgroundColor: c.surfaceSunken, borderColor: c.lineStrong }]}
+                    >
+                      <Play size={16} color={c.ink} fill={c.ink} />
+                      <Text variant="callout">{t('audio.play')}</Text>
+                      <Text variant="caption" color="inkMuted">{`${r.seconds.toFixed(1)}s`}</Text>
+                    </PressableScale>
+                    <Text variant="caption" color="inkMuted" testID="rec-visibility">{t('results.vis', { v: t(`daily.vis.${r.visibility}` as TKey) })}</Text>
+                  </View>
+                  {avg ? <ScoreBars items={EVAL_CRITERIA.map((k) => ({ label: t(`crit.${k}` as TKey), score: avg.byCriterion[k] }))} /> : null}
+                  {r.evaluations.map((e) => (
+                    <View key={e.id} testID="eval-item" style={[styles.comment, { borderColor: c.line }]}>
+                      <View style={styles.row}>
+                        <Badge kind="flag" label={e.country === 'kr' ? 'KR' : 'JP'} />
+                        <Text variant="callout" weight={700}>{e.name}</Text>
+                        {e.demo ? <Badge kind="demo" label={t('badge.demo')} /> : null}
+                        <Text variant="caption" color="inkMuted">{relativeTime(e.createdAt, t)}</Text>
+                      </View>
+                      <Text variant="caption" color="inkMuted">{t('results.good')}</Text>
+                      <Text variant="body" lang={r.language}>{e.good}</Text>
+                      <Text variant="caption" color="inkMuted">{t('results.improve')}</Text>
+                      <Text variant="body" lang={r.language}>{e.improve}</Text>
+                      <View style={styles.row}>
+                        <Button testID="eval-helpful" variant="secondary" label={t('results.helpful')} icon={Heart} disabled={e.helpful} onPress={() => markHelpful(me.uid, r.id, e.id)} />
+                        <Button testID="eval-thanks" variant="secondary" label={t('results.thanks')} disabled={e.thanked} onPress={() => markThanked(me.uid, r.id, e.id)} />
+                      </View>
+                    </View>
+                  ))}
+                  <Button testID="rec-delete" variant="danger" label={t('results.delete')} icon={Trash2} onPress={() => setDel(r)} />
+                </View>
+              ) : null}
+            </Card>
+          );
+        })}
+        <Button variant="secondary" testID="results-to-eval" label={t('results.toEvaluate')} onPress={() => router.push('/evaluate')} />
+      </View>
+    );
+  })();
+
+  return (
+    <Screen testID="screen-results" title={t('results.title')}>
+      <TopBar onBack={() => router.back()} />
+      {body}
+      <Sheet visible={!!del} onClose={() => setDel(null)} title={t('results.deleteTitle')} testID="delete-sheet">
+        <Text variant="body" color="inkMuted">{t('results.deleteBody')}</Text>
+        <Button
+          testID="delete-confirm"
+          variant="danger"
+          label={t('results.deleteConfirm')}
+          fullWidth
+          onPress={() => {
+            if (del) deleteRecording(me.uid, del.id);
+            setDel(null);
+            toast.show(t('results.deleted'));
+          }}
+        />
+        <Button variant="ghost" label={t('common.cancel')} fullWidth onPress={() => setDel(null)} />
+      </Sheet>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: space[4] },
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  play: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingHorizontal: space[4], borderRadius: radius.pill, borderWidth: 1 },
+  comment: { gap: space[1], borderTopWidth: 1, paddingTop: space[3] },
+});

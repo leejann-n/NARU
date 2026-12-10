@@ -1,5 +1,5 @@
-import { Placeholder } from '@/ui/Placeholder';
+import { DailyScreen } from '@/features/daily/DailyScreen';
 
 export default function Daily() {
-  return <Placeholder titleKey="home.task.daily" />;
+  return <DailyScreen />;
 }

@@ -25,7 +25,7 @@ test('(5) 홈: 문장 · 달력 7칸 · 할 일 2개 → 1개 완료(불꽃) →
   await expect(page.getByTestId('bell').locator('div').last()).toBeVisible();
   await page.getByTestId('bell').click();
   await expect(page.getByTestId('screen-notifications')).toBeVisible();
-  await expect(page.getByText('하루님이 고마워해요')).toBeVisible();
+  await expect(page.getByTestId('notif-thanked')).toContainText('하루님이 고마워해요');
   await expect(page.getByTestId('unread-dot')).toHaveCount(1);
   await page.getByTestId('notif-thanked').click();
   await expect(page.getByTestId('unread-dot')).toHaveCount(0);

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { isPathAllowed } from '@/core/onboarding';
 import { MinorNotice } from '@/features/auth/MinorNotice';
 import { SessionProvider, useSession } from '@/features/auth/session';
+import { WorldWatcher } from '@/features/world/WorldWatcher';
 import { DemoGateProvider } from '@/features/demo/DemoGate';
 import { AppFrame } from '@/ui/AppFrame';
 import { DemoContext } from '@/ui/demo';
@@ -33,6 +34,7 @@ function Gate() {
         </View>
       ) : null}
       <MinorNotice />
+      <WorldWatcher />
     </DemoContext.Provider>
   );
 }

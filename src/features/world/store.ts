@@ -28,12 +28,48 @@ export interface UserState {
   notifs: Notif[];
 }
 
+export type Scores = Record<'pronunciation' | 'intonation' | 'speed' | 'naturalness', number>;
+
+export interface Evaluation {
+  id: string;
+  evaluatorId: string;
+  name: string;
+  country: 'kr' | 'jp';
+  level: string;
+  scores: Scores;
+  good: string;
+  improve: string;
+  createdAt: string;
+  helpful: boolean;
+  thanked: boolean;
+  /** 데모 계정이 한 평가 — 항상 "데모" 배지 (ADR-004) */
+  demo: boolean;
+}
+
+export interface Recording {
+  id: string;
+  ownerId: string;
+  source: 'daily' | 'mission';
+  sentence: string;
+  language: 'ko' | 'ja';
+  visibility: 'evaluators_only' | 'all_learners';
+  seconds: number;
+  createdAt: string;
+  evaluations: Evaluation[];
+  /** 데모 원어민의 평가가 도착할 시각(ms) — 새로고침해도 이어진다 */
+  pending: number[];
+  deleted?: boolean;
+}
+
 export interface World {
   v: 1;
   users: Record<string, UserState>;
+  recordings: Recording[];
+  /** 사용자별로 이미 평가한 풀 녹음 id */
+  evaluated: Record<string, string[]>;
 }
 
-let world: World = { v: 1, users: {} };
+let world: World = { v: 1, users: {}, recordings: [], evaluated: {} };
 let loaded: Promise<void> | null = null;
 let version = 0;
 const subs = new Set<() => void>();
@@ -61,8 +97,10 @@ export function loadWorld(): Promise<void> {
       const raw = await getItem(KEY);
       if (raw) world = JSON.parse(raw) as World;
     } catch {
-      world = { v: 1, users: {} };
+      world = { v: 1, users: {}, recordings: [], evaluated: {} };
     }
+    world.recordings ??= [];
+    world.evaluated ??= {};
     emit();
   })();
   return loaded;
@@ -70,7 +108,7 @@ export function loadWorld(): Promise<void> {
 
 /** 데모 초기화: 세상을 비운다(다음 접근 때 시드로 다시 채운다). */
 export async function resetWorld(): Promise<void> {
-  world = { v: 1, users: {} };
+  world = { v: 1, users: {}, recordings: [], evaluated: {} };
   loaded = Promise.resolve();
   await persist();
   emit();
@@ -113,7 +151,7 @@ export function userState(uid: string): UserState {
   return u;
 }
 
-function mutate(uid: string, fn: (u: UserState) => void): void {
+export function mutate(uid: string, fn: (u: UserState) => void): void {
   fn(userState(uid));
   void persist();
   emit();
@@ -217,6 +255,13 @@ export function homeSummary(uid: string, rev = 0): HomeSummary {
     perfect: isPerfectDay(tasks),
     unread: u.notifs.filter((n) => !n.readAt).length,
   };
+}
+
+// ── 녹음 · 평가 (D-01 ~ D-05) 저장소 접근 ────────────────
+export const getWorld = (): World => world;
+export function touchWorld(): void {
+  void persist();
+  emit();
 }
 
 // 개발 · E2E: 브라우저 콘솔에서 상태를 만들 수 있게 노출(모의 서버 빌드에서만 이 파일이 들어간다).

@@ -3,7 +3,7 @@ import { Text } from './Text';
 import { useTheme } from './theme';
 import { radius, space, textStyles } from './tokens';
 
-export interface TextFieldProps extends Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'secureTextEntry' | 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'maxLength' | 'onBlur' | 'onSubmitEditing' | 'returnKeyType' | 'textContentType'> {
+export interface TextFieldProps extends Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'secureTextEntry' | 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'maxLength' | 'onBlur' | 'onSubmitEditing' | 'returnKeyType' | 'textContentType' | 'multiline'> {
   label: string;
   /** 입력 아래 보조 설명 */
   hint?: string;
@@ -31,6 +31,7 @@ export function TextField({ label, hint, error, success, testID, ...input }: Tex
         {...input}
         style={[
           styles.input,
+          input.multiline && styles.multi,
           { color: c.ink, backgroundColor: c.surface, borderColor: error ? c.dangerText : c.lineStrong, fontFamily: font(500), fontSize: textStyles.body.size },
         ]}
       />
@@ -45,5 +46,6 @@ export function TextField({ label, hint, error, success, testID, ...input }: Tex
 
 const styles = StyleSheet.create({
   wrap: { gap: space[2] },
+  multi: { minHeight: 96, paddingVertical: space[3], textAlignVertical: 'top' },
   input: { minHeight: 52, borderRadius: radius.input, borderWidth: 1, paddingHorizontal: space[4] },
 });
