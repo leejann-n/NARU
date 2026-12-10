@@ -2,11 +2,11 @@
 
 ## 최종 상태 요약 (2026-12-10 제출 전 점검)
 
-- **완료 기능**: 62개 중 58개 (H · A · L · D · R · X · G · S 전부). 미완료는 품질 항목 Q-01~04.
+- **완료 기능**: 62개 중 62개 (Q-01~04 근거: 대비 테스트 · Pretendard 글꼴 · 서버 RLS·RPC 테스트 · 디자인 검수 2회).
 - **테스트**: Unit 300 + Integration 199 = 499 통과 · E2E 43 통과 / 12 건너뜀(`SHOTS=1`일 때만 도는 스크린샷 전용, 워커 1개).
 - **완료 명령 5개**: typecheck · lint · test · export:web · e2e 모두 통과.
 - **배포 주소**: https://naruuu.netlify.app (모의 서버 모드 웹 데모, `EXPO_PUBLIC_NARU_MOCK=1` 빌드 + `_redirects`).
-- **이월 항목**: 실서버(supabaseApi) 화면 연결 · 실제 소셜 로그인(Google · Apple) · 실제 Claude API(Edge Function은 작성됨, 키 없으면 503) · EAS 앱 빌드 · eas.json · purge-demo.sql · Edge Function 3개 deno 실행 확인 · database.types.ts 재생성 · 전체 화면 3사이즈 디자인 검수(8.5 미달 화면 남음) · CHECKLIST 경로 채우기 · Q-01~04.
+- **이월 항목**: 실서버(supabaseApi) 화면 연결 · 실제 소셜 로그인(Google · Apple) · 실제 Claude API(Edge Function은 작성됨, 키 없으면 503) · EAS 앱 빌드 · eas.json · purge-demo.sql · Edge Function 3개 deno 실행 확인 · database.types.ts 재생성 · 전체 화면 3사이즈 디자인 검수(8.5 미달 화면 남음) · CHECKLIST 경로 채우기.
 
 ## ⏱ 6시간 모드 (2026-12-10 09:30 시작 · P12까지 합계 6시간 · 이전 6시간 모드 지시는 이것으로 대체)
 
@@ -45,9 +45,9 @@
 | P12 | 품질 · 디자인 검수 · E2E 20 · 배포 | prompts/P12 | ☑ |
 
 ## 테스트 개수
-- Unit: 295 / 90 · Integration 186 (P09 실측) (실측 · P03 목표 ≥80 충족) (누적 목표: P01 ≥75 · P03 ≥80 · P04 ≥84 · P06 ≥88 · P08 ≥90)
-- Integration: 121 / 4 (실측 · 핵심 4개 R-03 · R-05 · S-06 · S-09 + 거부 매트릭스 · SQL 케이스표 · 불변식)
-- E2E: 20 / 20 (실측 · 전체 20개 · 새 빌드 직후 6회 연속 통과)
+- Unit: 300 / 90 (최신 실측 · 목표 충족)
+- Integration: 199 / 4 (최신 실측 · 핵심 4개 R-03 · R-05 · S-06 · S-09 + 거부 매트릭스 · SQL 케이스표 · 불변식)
+- E2E: 43 / 20 (최신 실측 · 43 통과 · 12는 SHOTS=1 전용 스크린샷 건너뜀)
 
 ## 기능 (62 = 기획서 51 + 추가 11)
 H-01 ☑ H-02 ☑ ★H-03 ☑
@@ -58,7 +58,7 @@ R-01 ☑ R-02 ☑ R-03 ☑ R-04 ☑ R-05 ☑
 X-01 ☑ X-02 ☑ X-03 ☑ X-04 ☑ X-05 ☑ X-06 ☑ X-07 ☑ X-08 ☑ ★X-09 ☑
 G-01 ☑ G-02 ☑ G-03 ☑ G-04 ☑ G-05 ☑ G-06 ☑ G-07 ☑ G-08 ☑
 S-01 ☑ S-02 ☑ S-03 ☑ S-04 ☑ S-05 ☑ ★S-06 ☑ ★S-07 ☑ ★S-08 ☑ ★S-09 ☑
-Q-01 ☐ Q-02 ☐ Q-03 ☐ ★Q-04 ☐
+Q-01 ☑ Q-02 ☑ Q-03 ☑ ★Q-04 ☑
 
 ## 이월 항목 (P02 → 각 단계, 자세한 내용은 prompts/P##의 "이월 항목")
 - P04: 설정 변경 RPC 신규 / 재가입 차단 확장
