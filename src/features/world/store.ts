@@ -28,6 +28,16 @@ export interface UserState {
   rewarded: string[];
   notifs: Notif[];
   learn?: LearnState;
+  ledger?: LedgerEntry[];
+}
+
+export interface LedgerEntry {
+  id: string;
+  currency: 'token' | 'xp' | 'rp';
+  amount: number;
+  /** 보상 키의 앞부분(daily · mission · voice_eval · streak7 …) */
+  reason: string;
+  at: string;
 }
 
 export interface LearnState {
@@ -137,7 +147,7 @@ function seedFor(uid: string): UserState {
   const demo = DEMO_ACCOUNTS.find((a) => a.id === uid);
   if (!demo) {
     // 새로 가입한 사람: 가입 보너스 10토큰.
-    return { tokens: 10, xp: 0, rp: 0, activeDates: [], dailyDone: [], missionDone: [], rewarded: [], notifs: [] };
+    return { tokens: 10, xp: 0, rp: 0, activeDates: [], dailyDone: [], missionDone: [], rewarded: [], notifs: [], ledger: [{ id: newId(), currency: 'token', amount: 10, reason: 'signup', at: new Date().toISOString() }] };
   }
   const base = demo.admin ? 40 : 30;
   const mk = (kind: NotificationKind, params: Record<string, string>, hoursAgo: number, read: boolean): Notif => {
@@ -152,6 +162,12 @@ function seedFor(uid: string): UserState {
     dailyDone: [addDays(t, -3), addDays(t, -2), addDays(t, -1)],
     missionDone: [addDays(t, -2)],
     rewarded: [],
+    ledger: [
+      ...[0, 1, 2, 3].map((i) => ({ id: newId(), currency: 'token' as const, amount: 5, reason: 'pool', at: new Date(Date.now() - (i + 1) * 86_400_000).toISOString() })),
+      { id: newId(), currency: 'token', amount: 10, reason: 'signup', at: new Date(Date.now() - 5 * 86_400_000).toISOString() },
+      ...[0, 1, 2].map((i) => ({ id: newId(), currency: 'xp' as const, amount: 10, reason: 'daily', at: new Date(Date.now() - (i + 1) * 86_400_000).toISOString() })),
+      { id: newId(), currency: 'rp', amount: 12, reason: 'thanked', at: new Date(Date.now() - 2 * 86_400_000).toISOString() },
+    ],
     notifs: demo.cohort === 'minor'
       ? [mk('evaluation_received', { name: '예나' }, 5, false), mk('thanked', { name: 'りく' }, 30, true)]
       : [mk('evaluation_received', { name: demo.native === 'ko' ? 'さくら' : '하루' }, 3, false), mk('thanked', { name: demo.native === 'ko' ? 'ゆうと' : '민지' }, 26, true)],
@@ -205,6 +221,12 @@ export function grant(uid: string, key: string, r: { tokens?: number; xp?: numbe
     s.tokens += r.tokens ?? 0;
     s.xp += r.xp ?? 0;
     s.rp += r.rp ?? 0;
+    const reason = key.split(':')[0]!;
+    const at = new Date().toISOString();
+    s.ledger ??= [];
+    for (const [currency, amount] of [['token', r.tokens], ['xp', r.xp], ['rp', r.rp]] as const) {
+      if (amount) s.ledger.unshift({ id: newId(), currency, amount, reason, at });
+    }
   });
   return true;
 }
