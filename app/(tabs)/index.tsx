@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, Mic } from 'lucide-react-native';
 import { useSession } from '@/features/auth/session';
+import { UserHome } from '@/features/home/UserHome';
 import { useDemoGuard } from '@/features/demo/DemoGate';
 import { Card } from '@/ui/Card';
 import { Button } from '@/ui/Button';
@@ -70,9 +71,10 @@ export default function Home() {
   const { t } = useTheme();
   const router = useRouter();
   const { mode } = useSession();
+  if (mode === 'user') return <UserHome />;
   return (
     <Screen testID="screen-home" title={t('screen.home.title')} tabs headerRight={<IconButton icon={Bell} label={t('a11y.notifications')} onPress={() => router.push('/notifications')} />}>
-      {mode === 'demo' ? <DemoHome /> : <EmptyState title={t('screen.home.title')} body={t('placeholder.body')} />}
+      <DemoHome />
     </Screen>
   );
 }

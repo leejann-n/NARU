@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
+import { DemoToolsSection } from '@/features/demo/DemoTools';
 import { Ban, FileText, Lock, ShieldCheck } from 'lucide-react-native';
 import { useSession } from '@/features/auth/session';
 import { LegalSheet } from '@/features/consent/LegalSheet';
@@ -21,7 +22,7 @@ import { space } from '@/ui/tokens';
 export default function Settings() {
   const { t, c, mode, setMode, locale, setLocale } = useTheme();
   const router = useRouter();
-  const { mode: sessionMode, profile, signOut } = useSession();
+  const { mode: sessionMode, profile, signOut, api } = useSession();
   const save = useSaveSettings();
   const [legal, setLegal] = useState<'terms' | 'privacy' | null>(null);
   const isUser = sessionMode === 'user';
@@ -94,6 +95,8 @@ export default function Settings() {
           {`${t('settings.version')} ${Constants.expoConfig?.version ?? '1.0.0'}`}
         </Text>
       </Section>
+
+      {isUser && api.demoTools ? <DemoToolsSection tools={api.demoTools} /> : null}
 
       <LegalSheet kind={legal} title={t((legal === 'privacy' ? 'consent.privacy' : 'consent.terms') as TKey)} onClose={() => setLegal(null)} />
     </Screen>

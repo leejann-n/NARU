@@ -1,0 +1,223 @@
+// 모의 서버의 "세상"(ADR-020): 데모 사용자별 토큰 · XP · 연속 학습 · 알림 등. 브라우저 저장소에 남는다.
+// 규칙(연속 · 보상 키)은 src/core를 그대로 쓴다. 실서버 구현은 같은 규칙을 RPC에서 판정한다.
+import { countsForStreak, currentStreak, isPerfectDay, streakReward, todayProgress } from '@/core/streak';
+import { isNotificationKind, validateNotificationPayload, type NotificationKind } from '@/core/notify';
+import { XP, TOKEN_REWARD_STREAK_7 } from '@/core/constants';
+import { addDays, kstDate, kstWeekStart } from '@/lib/time';
+import { getItem, setItem } from '@/lib/storage';
+import { DEMO_ACCOUNTS } from './seed';
+
+const KEY = 'naru.mock.world';
+
+export interface Notif {
+  id: string;
+  kind: NotificationKind;
+  params: Record<string, string>;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface UserState {
+  tokens: number;
+  xp: number;
+  rp: number;
+  activeDates: string[];
+  dailyDone: string[];
+  missionDone: string[];
+  rewarded: string[];
+  notifs: Notif[];
+}
+
+export interface World {
+  v: 1;
+  users: Record<string, UserState>;
+}
+
+let world: World = { v: 1, users: {} };
+let loaded: Promise<void> | null = null;
+let version = 0;
+const subs = new Set<() => void>();
+
+const newId = () => `n-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+export const today = () => kstDate();
+
+function emit() {
+  version += 1;
+  subs.forEach((s) => s());
+}
+async function persist() {
+  await setItem(KEY, JSON.stringify(world));
+}
+
+export function subscribe(cb: () => void): () => void {
+  subs.add(cb);
+  return () => void subs.delete(cb);
+}
+export const getVersion = () => version;
+
+export function loadWorld(): Promise<void> {
+  loaded ??= (async () => {
+    try {
+      const raw = await getItem(KEY);
+      if (raw) world = JSON.parse(raw) as World;
+    } catch {
+      world = { v: 1, users: {} };
+    }
+    emit();
+  })();
+  return loaded;
+}
+
+/** 데모 초기화: 세상을 비운다(다음 접근 때 시드로 다시 채운다). */
+export async function resetWorld(): Promise<void> {
+  world = { v: 1, users: {} };
+  loaded = Promise.resolve();
+  await persist();
+  emit();
+}
+
+function seedFor(uid: string): UserState {
+  const t = today();
+  const demo = DEMO_ACCOUNTS.find((a) => a.id === uid);
+  if (!demo) {
+    // 새로 가입한 사람: 가입 보너스 10토큰.
+    return { tokens: 10, xp: 0, rp: 0, activeDates: [], dailyDone: [], missionDone: [], rewarded: [], notifs: [] };
+  }
+  const base = demo.admin ? 40 : 30;
+  const mk = (kind: NotificationKind, params: Record<string, string>, hoursAgo: number, read: boolean): Notif => {
+    const at = new Date(Date.now() - hoursAgo * 3600_000).toISOString();
+    return { id: newId(), kind, params, createdAt: at, readAt: read ? at : null };
+  };
+  return {
+    tokens: base,
+    xp: 120,
+    rp: 12,
+    activeDates: [addDays(t, -3), addDays(t, -2), addDays(t, -1)],
+    dailyDone: [addDays(t, -3), addDays(t, -2), addDays(t, -1)],
+    missionDone: [addDays(t, -2)],
+    rewarded: [],
+    notifs: demo.cohort === 'minor'
+      ? [mk('evaluation_received', { name: '예나' }, 5, false), mk('thanked', { name: 'りく' }, 30, true)]
+      : [mk('evaluation_received', { name: demo.native === 'ko' ? 'さくら' : '하루' }, 3, false), mk('thanked', { name: demo.native === 'ko' ? 'ゆうと' : '민지' }, 26, true)],
+  };
+}
+
+/** 사용자 상태를 가져온다(없으면 만든다). 읽기 전용으로 쓰고, 바꿀 땐 아래 액션만 쓴다. */
+export function userState(uid: string): UserState {
+  let u = world.users[uid];
+  if (!u) {
+    u = seedFor(uid);
+    world.users[uid] = u;
+    void persist();
+  }
+  return u;
+}
+
+function mutate(uid: string, fn: (u: UserState) => void): void {
+  fn(userState(uid));
+  void persist();
+  emit();
+}
+
+// ── 알림 (H-03) ──────────────────────────────────────────
+export function notify(uid: string, kind: NotificationKind, params: Record<string, string> = {}): void {
+  if (!isNotificationKind(kind)) throw new Error('naru:invalid_notification_kind');
+  const ok = validateNotificationPayload(params);
+  if (!ok.ok) throw new Error('naru:notification_payload_forbidden');   // N4: 비공개 값은 알림에 넣지 않는다
+  mutate(uid, (u) => void u.notifs.unshift({ id: newId(), kind, params, createdAt: new Date().toISOString(), readAt: null }));
+}
+
+/** rev는 다시 읽게 하려는 표시일 뿐이다(useWorld). */
+export function listNotifications(uid: string, rev = 0): Notif[] {
+  void rev;
+  return [...userState(uid).notifs].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function markRead(uid: string, ids?: string[]): void {
+  mutate(uid, (u) => {
+    const now = new Date().toISOString();
+    for (const n of u.notifs) if (!n.readAt && (!ids || ids.includes(n.id))) n.readAt = now;
+  });
+}
+
+// ── 보상 · 연속 학습 (H-01 · H-02) ──────────────────────
+export function grant(uid: string, key: string, r: { tokens?: number; xp?: number; rp?: number }): boolean {
+  const u = userState(uid);
+  if (u.rewarded.includes(key)) return false;   // 같은 대상은 한 번만 (R1)
+  mutate(uid, (s) => {
+    s.rewarded.push(key);
+    s.tokens += r.tokens ?? 0;
+    s.xp += r.xp ?? 0;
+    s.rp += r.rp ?? 0;
+  });
+  return true;
+}
+
+function markActive(uid: string): void {
+  const t = today();
+  mutate(uid, (u) => {
+    if (!u.activeDates.includes(t)) u.activeDates.push(t);
+  });
+  const r = streakReward(userState(uid).activeDates, t);
+  if (r) grant(uid, r.targetId, { tokens: TOKEN_REWARD_STREAK_7, xp: XP.streak_7 });
+}
+
+export function completeDaily(uid: string): void {
+  const t = today();
+  if (userState(uid).dailyDone.includes(t)) return;
+  mutate(uid, (u) => void u.dailyDone.push(t));
+  grant(uid, `daily:${t}`, { xp: XP.daily_recording });
+  markActive(uid);
+}
+
+export function completeMission(uid: string, spoken = false): void {
+  const t = today();
+  if (userState(uid).missionDone.includes(t)) return;
+  mutate(uid, (u) => void u.missionDone.push(t));
+  grant(uid, `mission:${t}`, { xp: XP.mission_complete + (spoken ? XP.mission_spoken_bonus : 0) });
+  markActive(uid);
+}
+
+export interface HomeSummary {
+  tokens: number;
+  streakDays: number;
+  week: ('none' | 'today' | 'done')[];
+  todayIndex: number;
+  dailyDone: boolean;
+  missionDone: boolean;
+  done: number;
+  total: number;
+  firstDone: boolean;
+  perfect: boolean;
+  unread: number;
+}
+
+export function homeSummary(uid: string, rev = 0): HomeSummary {
+  void rev;
+  const u = userState(uid);
+  const t = today();
+  const tasks = { dailyDone: u.dailyDone.includes(t), missionDone: u.missionDone.includes(t) };
+  const start = kstWeekStart();
+  const todayIndex = Math.round((Date.parse(t) - Date.parse(start)) / 86_400_000);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(start, i);
+    return d === t && !u.activeDates.includes(t) ? ('today' as const) : u.activeDates.includes(d) ? ('done' as const) : ('none' as const);
+  });
+  const p = todayProgress(tasks);
+  return {
+    tokens: u.tokens,
+    streakDays: currentStreak(u.activeDates, t).days,
+    week,
+    todayIndex,
+    dailyDone: tasks.dailyDone,
+    missionDone: tasks.missionDone,
+    done: p.done,
+    total: p.total,
+    firstDone: countsForStreak(tasks),
+    perfect: isPerfectDay(tasks),
+    unread: u.notifs.filter((n) => !n.readAt).length,
+  };
+}
+
+// 개발 · E2E: 브라우저 콘솔에서 상태를 만들 수 있게 노출(모의 서버 빌드에서만 이 파일이 들어간다).
+(globalThis as { __naruWorld?: unknown }).__naruWorld = { completeDaily, completeMission, notify, markRead, homeSummary, listNotifications, userState };

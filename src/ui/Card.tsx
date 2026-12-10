@@ -24,7 +24,7 @@ export function Card({ large, inverted, onPress, style, children, pressProps, ac
   };
   if (onPress) {
     return (
-      <PressableScale accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={[styles.card, base, style]} {...pressProps}>
+      <PressableScale testID={rest.testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={[styles.card, base, style]} {...pressProps}>
         {children}
       </PressableScale>
     );

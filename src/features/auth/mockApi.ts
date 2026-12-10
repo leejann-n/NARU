@@ -3,6 +3,9 @@
 import type { Language } from '@/core/types';
 import { getItem, setItem } from '@/lib/storage';
 import { LEGAL_DOCS } from '@/features/consent/legalDocs';
+import { cohortOf } from '@/core/cohort';
+import { DEMO_ACCOUNTS } from '@/features/world/seed';
+import { resetWorld } from '@/features/world/store';
 import {
   AuthError, type AppApi, type AuthUser, type CompleteProfileInput, type ConsentItem, type DemoSection, type MyProfile, type Provider, type SettingsPatch,
 } from './api';
@@ -28,6 +31,22 @@ const calls: string[] = [];
 (globalThis as { __naruMockCalls?: string[] }).__naruMockCalls = calls;
 const log = (name: string) => void calls.push(name);
 
+const REQUIRED_CONSENTS = ['terms', 'privacy', 'overseas_transfer', 'age14'];
+
+/** 데모 계정 4개(한국 성인 · 일본 성인 · 한국 미성년 · 관리자)를 항상 갖춘다. 비밀번호는 demo1234. */
+function ensureDemoAccounts(d: MockDb): void {
+  for (const a of DEMO_ACCOUNTS) {
+    if (d.users.some((u) => u.id === a.id)) continue;
+    d.users.push({ id: a.id, email: a.email, password: 'demo1234', verified: true, providers: ['email'] });
+    d.profiles[a.id] = {
+      id: a.id, nickname: a.nickname, country: a.country, native_language: a.native, learning_language: a.native === 'ko' ? 'ja' : 'ko',
+      level: a.level, interests: a.interests, can_teach: [], ui_language: a.native, theme: 'system', hide_from_league: false,
+      status: 'active', suspended_until: null, birth_date: a.birth_date, gender: 'undisclosed', cohort: a.cohort,
+    };
+    d.consents[a.id] = REQUIRED_CONSENTS.map((kind) => ({ kind, version: 1, granted_at: '2026-12-01T00:00:00Z', withdrawn_at: null }));
+  }
+}
+
 async function load(): Promise<MockDb> {
   if (db) return db;
   try {
@@ -36,6 +55,7 @@ async function load(): Promise<MockDb> {
   } catch {
     db = { users: [], profiles: {}, consents: {}, sessionUserId: null };
   }
+  ensureDemoAccounts(db);
   return db;
 }
 async function save(): Promise<void> {
@@ -76,6 +96,22 @@ const DEMO: Record<DemoSection, Record<string, unknown>> = {
 
 export const mockApi: AppApi = {
   kind: 'mock',
+
+  demoTools: {
+    async switchAccount(key) {
+      const a = DEMO_ACCOUNTS.find((x) => x.key === key);
+      const d = await load();
+      if (!a) return;
+      d.sessionUserId = a.id;
+      await save();
+    },
+    async reset() {
+      db = { users: [], profiles: {}, consents: {}, sessionUserId: null };
+      ensureDemoAccounts(db);
+      await save();
+      await resetWorld();
+    },
+  },
 
   async getUser() {
     const { user } = await me();
@@ -155,7 +191,7 @@ export const mockApi: AppApi = {
     d.profiles[user.id] = {
       id: user.id, nickname: i.nickname, country: i.country.toLowerCase() as 'kr' | 'jp', native_language: i.nativeLanguage, learning_language: learning,
       level: i.level, interests: i.interests, can_teach: i.canTeach, ui_language: i.uiLanguage, theme: 'system', hide_from_league: false,
-      status: 'active', suspended_until: null, birth_date: i.birthDate, gender: i.gender,
+      status: 'active', suspended_until: null, birth_date: i.birthDate, gender: i.gender, cohort: cohortOf(i.birthDate, new Date()),
     };
     d.consents[user.id] = i.consents.filter((c) => c.kind !== 'voice').map((c) => ({ kind: c.kind, version: c.version, granted_at: new Date().toISOString(), withdrawn_at: null }));
     await save();

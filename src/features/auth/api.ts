@@ -84,7 +84,14 @@ export type SettingsPatch = Partial<{
 
 export type DemoSection = 'home' | 'learn' | 'exchange' | 'league' | 'my';
 
+/** 모의 서버 전용 데모 도구 (설정 맨 아래). 실서버 구현에는 없다. */
+export interface DemoTools {
+  switchAccount(key: 'kr_adult' | 'jp_adult' | 'kr_minor' | 'admin'): Promise<void>;
+  reset(): Promise<void>;
+}
+
 export interface AppApi {
+  readonly demoTools?: DemoTools;
   readonly kind: 'supabase' | 'mock';
   getUser(): Promise<AuthUser | null>;
   onAuthChange(cb: () => void): () => void;

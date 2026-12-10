@@ -143,6 +143,11 @@
 - 결정: (1) 클라이언트는 `AppApi` 인터페이스 + `supabaseApi` + `mockApi`. 최종 결과물이 모의 서버 웹 데모이므로(6시간 모드) `EXPO_PUBLIC_NARU_MOCK=1` 빌드에만 mock이 들어가고, 일반 export에는 없다(`dist`에서 `naru.mock.db` 0건 확인). (2) 네이티브 Apple/Google 로그인은 EXT-02·03 키가 생길 때까지 `provider_unavailable`, 웹은 `signInWithOAuth`. (3) 재가입 차단: 이메일 + 소셜 sub의 HMAC-SHA256 해시(소금은 `naru_server_secrets`), 해시가 없으면 가입 거부(`identity_unavailable`). (4) 설정 변경은 허용 목록 RPC `update_my_settings`(국가·생년월일·성별·닉네임·코호트·학습 언어는 `immutable_field`). (5) 닉네임 중복 확인 RPC `is_nickname_taken`(대소문자 무시). (6) 동의는 가입 완료(`complete_profile`) 때 한 번에 기록. (7) 둘러보기는 메모리만, 쓰기 동작은 `DemoGate`가 막고 가입 시트를 띄움. (8) `app/index.tsx` 삭제 — 시작 경로는 `Gate`가 결정. (9) e2e는 별도 mock 빌드 `dist-e2e`(포트 8091), 워커 2개, 정적 서버 압축 끔.
 - 확인: Unit p04-onboarding · Integration p04-settings-identity · E2E p04-auth
 
+## ADR-021 모의 "세상" 저장소 (6시간 모드 데모)
+- 날짜: 2026-12-10 · 상태: 채택
+- 결정: (1) 화면 데이터는 `src/features/world`(seed · store)에서 읽고 쓴다. 토큰 · XP · 연속 학습 · 알림 · (이후) 녹음 · 평가 · 친구 · 채팅 · 리그가 여기에 있고 `localStorage`(`naru.mock.world`)에 남는다. 규칙(연속 일수 · 보상 키 · 알림 payload 검사)은 `src/core`를 그대로 쓴다. (2) 서버 RPC · RLS · Integration 테스트는 그대로 두며, 화면의 실서버(supabaseApi) 연결은 데모 이후로 미룬다(이월). (3) 데모 계정 4개(한국 성인 · 일본 성인 · 한국 미성년 · 관리자)는 mockApi가 항상 만든다. 설정 맨 아래 "데모 도구"에서 전환 · 초기화. (4) 미성년 ↔ 성인은 시드 사람 목록에서도 섞이지 않는다(`peopleFor`). (5) 리액트 컴파일러가 외부 저장소 읽기를 재사용하지 않도록 읽기 함수에 `rev`(세상 변경 번호)를 넘긴다. (6) 홈은 제목 대신 날짜 줄이 heading(접근성).
+- 확인: E2E p05-home
+
 ## 템플릿
 ```
 ## ADR-0NN 제목
