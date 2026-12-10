@@ -44,7 +44,7 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
       {headerRight}
     </View>
   ) : null;
-  const pad = { paddingTop: insets.top + space[3], paddingBottom: footer ? space[6] : (tabs ? space[6] : insets.bottom) + space[8] };
+  const pad = { paddingTop: insets.top + space[3], paddingBottom: footer ? space[6] : (tabs ? space[10] : insets.bottom) + space[8] };
   const bar = footer ? (
     <View style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
   ) : null;

@@ -13,7 +13,6 @@ import { Screen } from '@/ui/Screen';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
@@ -89,8 +88,7 @@ export default function EmailAuth() {
 
   const reset = view === 'reset';
   return (
-    <Screen testID="screen-email" title={t(reset ? 'auth.email.resetTitle' : 'auth.email.title')} contentStyle={styles.body}>
-      <TopBar onBack={() => (reset ? setView('form') : router.back())} right={<LangToggle />} />
+    <Screen testID="screen-email" onBack={() => (reset ? setView('form') : router.back())} headerRight={<LangToggle />} title={t(reset ? 'auth.email.resetTitle' : 'auth.email.title')} contentStyle={styles.body}>
       {reset ? <Text variant="body" color="inkMuted">{t('auth.email.resetBody')}</Text> : null}
       {!reset ? (
         <SegmentedTabs

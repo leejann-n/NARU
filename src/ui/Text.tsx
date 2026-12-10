@@ -24,6 +24,7 @@ export function Text({ variant = 'body', color = 'ink', align, weight, lang, sty
     <RNText
       maxFontSizeMultiplier={1.3}
       {...rest}
+      {...(lang ? ({ lang } as object) : null)}
       style={[
         {
           color: fill,

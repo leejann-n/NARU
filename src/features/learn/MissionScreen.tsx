@@ -76,7 +76,7 @@ export function MissionScreen() {
 
   return (
     <Screen testID="screen-mission" onBack={() => router.back()}>
-      <Text variant="title2" lang={lang} testID="mission-title">{situation}</Text>
+      <Text variant="title1" lang={lang} testID="mission-title">{situation}</Text>
 
       {isNativeMode ? (
         <Section title={t('mission.nativeTitle')}>
@@ -211,9 +211,9 @@ export function MissionScreen() {
               <Text variant="body" lang={lang}>{a.text}</Text>
               <Text variant="caption" color="inkMuted">{locale === 'ja' ? a.note.ja : a.note.ko}</Text>
               <View style={styles.row}>
-                <Button testID="answer-bookmark" variant="ghost" icon={Bookmark} label={user && isBookmarked(me.uid, key) ? t('mission.bookmarked') : t('mission.bookmark')} onPress={() => guard('save', () => toggleBookmark(me.uid, key))} />
-                <Button testID="answer-thank" variant="ghost" icon={Heart} label={user && learnState(me.uid).thanked.includes(a.id) ? t('mission.thanked') : t('mission.thank')} disabled={user && learnState(me.uid).thanked.includes(a.id)} onPress={() => guard('thank', () => thankAnswer(me.uid, a.id))} />
-                <Button testID="answer-report" variant="ghost" icon={Flag} label={t('mission.report')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.person.id, targetName: a.person.nickname, snapshot: a.text }))} />
+                <Button testID="answer-bookmark" variant="ghost" style={styles.act} icon={Bookmark} label={user && isBookmarked(me.uid, key) ? t('mission.bookmarked') : t('mission.bookmark')} onPress={() => guard('save', () => toggleBookmark(me.uid, key))} />
+                <Button testID="answer-thank" variant="ghost" style={styles.act} icon={Heart} label={user && learnState(me.uid).thanked.includes(a.id) ? t('mission.thanked') : t('mission.thank')} disabled={user && learnState(me.uid).thanked.includes(a.id)} onPress={() => guard('thank', () => thankAnswer(me.uid, a.id))} />
+                <Button testID="answer-report" variant="ghost" style={styles.act} icon={Flag} label={t('mission.report')} onPress={() => guard('report', () => setReport({ targetType: 'answer', targetId: a.id, targetUserId: a.person.id, targetName: a.person.nickname, snapshot: a.text }))} />
               </View>
             </Card>
           );
@@ -234,6 +234,7 @@ export function MissionScreen() {
 }
 
 const styles = StyleSheet.create({
+  act: { paddingHorizontal: space[2], minHeight: 44 },
   stack: { gap: space[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' },
   center: { alignItems: 'center', gap: space[3] },

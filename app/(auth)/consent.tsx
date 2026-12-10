@@ -12,7 +12,6 @@ import { ErrorState } from '@/ui/ErrorState';
 import { Screen } from '@/ui/Screen';
 import { Skeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
-import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
@@ -44,8 +43,7 @@ export default function Consent() {
   };
 
   return (
-    <Screen testID="screen-consent" title={t('consent.title')} contentStyle={styles.body} footer={<Button testID="consent-next" label={t('consent.next')} fullWidth disabled={!requiredOk || versions === null} onPress={next} />}>
-      <TopBar onBack={() => void signOut()} right={<LangToggle />} />
+    <Screen testID="screen-consent" onBack={() => void signOut()} headerRight={<LangToggle />} title={t('consent.title')} contentStyle={styles.body} footer={<Button testID="consent-next" label={t('consent.next')} fullWidth disabled={!requiredOk || versions === null} onPress={next} />}>
       <Text variant="body" color="inkMuted">{t('consent.subtitle')}</Text>
       {failed ? (
         <ErrorState onRetry={q.reload} />

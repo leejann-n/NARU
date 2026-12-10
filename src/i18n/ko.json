@@ -755,5 +755,6 @@
   "status.active": "정상",
   "status.restricted": "제한",
   "status.suspended": "정지",
-  "status.banned": "영구 정지"
+  "status.banned": "영구 정지",
+  "daily.tapToRecord": "눌러서 녹음을 시작해요"
 }

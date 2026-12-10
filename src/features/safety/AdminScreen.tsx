@@ -77,7 +77,7 @@ export function AdminScreen() {
             <Button
               key={d}
               testID={`decide-${d}`}
-              variant={d === 'ban' ? 'danger' : 'secondary'}
+              variant={d === 'ban' ? 'danger' : d === ADMIN_DECISIONS[0] ? 'primary' : 'secondary'}
               fullWidth
               label={t(`admin.decision.${d}` as TKey)}
               onPress={() => {
@@ -108,7 +108,7 @@ export function AdminScreen() {
           <View testID="admin-queue" style={styles.stack}>
             {queue.map((r) => (
               <PressableScale key={r.id} testID="admin-item" accessibilityRole="button" accessibilityLabel={`${label(r)} ${r.targetName}`} onPress={() => setOpenId(r.id)} style={[styles.item, { backgroundColor: c.surface, borderColor: c.line }]}>
-                <View style={[styles.dot, { backgroundColor: r.severity === 'critical' ? c.danger : c.line }]} />
+                <View style={[styles.dot, { backgroundColor: r.severity === 'critical' ? c.danger : c.inkMuted }]} />
                 <View style={styles.flex}>
                   <Text variant="callout" weight={r.severity === 'critical' ? 700 : 500}>{label(r)}</Text>
                   <Text variant="caption" color="inkMuted">{r.targetName} · {t(`admin.targetType.${r.targetType}` as TKey)} · {age(r.createdAt, t)}</Text>

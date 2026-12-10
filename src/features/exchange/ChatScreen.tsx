@@ -120,7 +120,7 @@ export function ChatScreen() {
               <Text variant="body" color={mine ? 'primaryFg' : 'ink'}>{m.body}</Text>
             </Pressable>
             <View style={styles.meta}>
-              <Text variant="micro" color="inkMuted">{time(m.at)}</Text>
+              <Text variant="caption" color="inkMuted">{time(m.at)}</Text>
               <PressableScale testID="msg-translate" accessibilityRole="button" accessibilityLabel={shown[m.id] ? t('chat.translateHide') : t('chat.translate')} haptic={false} disabled={busy === m.id} onPress={() => void translate(m)}>
                 <Text variant="caption" color="inkMuted">{busy === m.id ? t('chat.translating') : shown[m.id] ? t('chat.translateHide') : t('chat.translate')}</Text>
               </PressableScale>
@@ -182,7 +182,7 @@ export function ChatScreen() {
 
 const styles = StyleSheet.create({
   avatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  msg: { maxWidth: '82%', gap: space[1] },
+  msg: { maxWidth: '88%', gap: space[1] },
   mine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   theirs: { alignSelf: 'flex-start', alignItems: 'flex-start' },
   bubble: { borderRadius: radius.card, paddingHorizontal: space[4], paddingVertical: space[3] },

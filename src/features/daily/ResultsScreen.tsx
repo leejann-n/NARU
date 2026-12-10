@@ -51,9 +51,15 @@ export function ResultsScreen() {
             <Card key={r.id} testID={`rec-${r.id}`}>
               <PressableScale testID="rec-toggle" accessibilityRole="button" accessibilityLabel={`${r.sentence}, ${status}`} onPress={() => setOpenId(open ? null : r.id)} style={styles.head}>
                 <View style={styles.flex}>
-                  <Text variant="body" weight={700} lang={r.language} numberOfLines={1}>{r.sentence}</Text>
-                  <Text variant="caption" color="inkMuted" testID="rec-status">{avg ? `${t('results.average', { n: avg.overall.toFixed(1) })} · ${status}` : status}</Text>
+                  <Text variant="title2" lang={r.language} numberOfLines={1}>{r.sentence}</Text>
+                  <Text variant="caption" color="inkMuted" testID="rec-status">{status}</Text>
                 </View>
+                {avg ? (
+                  <View testID="rec-score" accessible accessibilityLabel={t('results.average', { n: avg.overall.toFixed(1) })} style={styles.score}>
+                    <Text variant="display">{avg.overall.toFixed(1)}</Text>
+                    <Text variant="caption" color="inkMuted">/5</Text>
+                  </View>
+                ) : null}
                 {open ? <ChevronUp size={18} color={c.inkMuted} /> : <ChevronDown size={18} color={c.inkMuted} />}
               </PressableScale>
               {open ? (
@@ -94,16 +100,16 @@ export function ResultsScreen() {
                         <Button testID="eval-helpful" variant="secondary" style={styles.half} label={t('results.helpful')} icon={Heart} disabled={e.helpful} onPress={() => markHelpful(me.uid, r.id, e.id)} />
                         <Button testID="eval-thanks" variant="secondary" style={styles.half} label={t('results.thanks')} disabled={e.thanked} onPress={() => markThanked(me.uid, r.id, e.id)} />
                       </View>
-                      <Button testID="eval-report-item" variant="ghost" icon={Flag} label={t('report.button')} onPress={() => setReport({ targetType: 'evaluation', targetId: e.id, targetUserId: e.evaluatorId, targetName: e.name, snapshot: `${e.good} / ${e.improve}` })} />
+                      <Button testID="eval-report-item" variant="ghost" style={styles.flush} icon={Flag} label={t('report.button')} onPress={() => setReport({ targetType: 'evaluation', targetId: e.id, targetUserId: e.evaluatorId, targetName: e.name, snapshot: `${e.good} / ${e.improve}` })} />
                     </View>
                   ))}
-                  <Button testID="rec-delete" variant="danger" label={t('results.delete')} icon={Trash2} onPress={() => setDel(r)} />
+                  <Button testID="rec-delete" variant="danger" style={styles.flush} label={t('results.delete')} icon={Trash2} onPress={() => setDel(r)} />
                 </View>
               ) : null}
             </Card>
           );
         })}
-        <Button variant="secondary" fullWidth testID="results-to-eval" label={t('results.toEvaluate')} onPress={() => router.push('/evaluate')} />
+        <Button fullWidth testID="results-to-eval" label={t('results.toEvaluate')} onPress={() => router.push('/evaluate')} />
       </View>
     );
   })();
@@ -132,6 +138,8 @@ export function ResultsScreen() {
 }
 
 const styles = StyleSheet.create({
+  score: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
+  flush: { paddingHorizontal: space[2], marginLeft: -space[2], minHeight: 44 },
   stack: { gap: space[4] },
   flex: { flex: 1 },
   half: { flex: 1, minHeight: 44, paddingHorizontal: space[3] },

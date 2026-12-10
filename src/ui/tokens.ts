@@ -82,6 +82,9 @@ export const shared = {
   leaguePillBase: '#1C1C1C',
   leaguePillAlpha: 0.24,
   leaguePill: 'rgba(28,28,28,0.24)',
+  /** 신조어 같은 다크 카드 면(라이트 · 다크 공통): 흰 글자 대비 17:1 */
+  darkCard: '#1C1C1C',
+  darkCardLine: '#3E3D39',
   /** 추천 카드의 신청 원형 버튼 배경 (위의 흰 아이콘 3.27:1) */
   accept: '#E8664A',
 } as const;

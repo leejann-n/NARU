@@ -16,7 +16,6 @@ import { DateWheel } from '@/ui/DateWheel';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { TopBar } from '@/ui/TopBar';
 import { StepBar } from '@/features/auth/StepBar';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
@@ -80,8 +79,7 @@ export default function ProfileStep1() {
   const learning = native ? learningLanguageFor(native) : null;
 
   return (
-    <Screen testID="screen-profile" title={t('profile.hello')} contentStyle={styles.body} footer={<Button testID="profile-next" label={t('profile.next')} fullWidth disabled={!canNext} onPress={next} />}>
-      <TopBar onBack={() => void signOut()} right={<LangToggle />} />
+    <Screen testID="screen-profile" onBack={() => void signOut()} headerRight={<LangToggle />} title={t('profile.hello')} contentStyle={styles.body} footer={<Button testID="profile-next" label={t('profile.next')} fullWidth disabled={!canNext} onPress={next} />}>
       <StepBar step={1} />
 
       <TextField

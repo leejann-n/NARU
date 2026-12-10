@@ -26,7 +26,7 @@ function Bar({ item: raw, max }: { item: ScoreBarItem; max: number }) {
       <Text variant="caption" color="inkMuted" style={styles.label}>
         {item.label}
       </Text>
-      <View style={[styles.track, { backgroundColor: c.surfaceSunken, borderColor: c.line }]}>
+      <View style={[styles.track, { backgroundColor: c.line, borderColor: c.lineStrong }]}>
         <Animated.View style={[styles.fill, { backgroundColor: c.primaryBg }, fill]} />
       </View>
       <Text variant="callout" align="right" style={styles.value}>

@@ -72,8 +72,8 @@ export default function Settings() {
               accessibilityLabel={t('settings.hideLeague')}
               value={profile?.hide_from_league ?? false}
               onValueChange={(v) => void save({ hide_from_league: v })}
-              trackColor={{ false: c.inkMuted, true: c.success }}
-              thumbColor={c.paper}
+              trackColor={{ false: c.inkMuted, true: c.ink }}
+              thumbColor={profile?.hide_from_league ? c.paper : c.surface}
             />
           </View>
           <ListRow testID="settings-blocked" icon={Ban} title={t('settings.blocked')} chevron onPress={() => router.push('/settings/blocked')} />

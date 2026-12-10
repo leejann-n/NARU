@@ -72,7 +72,7 @@ export function SuspendedScreen() {
       </View>
 
       <Button testID="suspended-logout" variant="secondary" fullWidth label={t('suspended.signOut')} onPress={() => void signOut()} />
-      <Button testID="suspended-delete" variant="ghost" fullWidth label={t('settings.deleteAccount')} onPress={() => setAskDelete(true)} />
+      <Button testID="suspended-delete" variant="danger" fullWidth label={t('settings.deleteAccount')} onPress={() => setAskDelete(true)} />
       <DeleteAccountSheet visible={askDelete} onClose={() => setAskDelete(false)} />
       {api.demoTools ? <DemoToolsSection tools={api.demoTools} /> : null}
     </Screen>

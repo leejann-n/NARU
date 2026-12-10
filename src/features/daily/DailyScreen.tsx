@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronDown, ChevronUp, Info, Play, Volume2 } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, ChevronUp, Info, Play, Volume2 } from 'lucide-react-native';
 import { validateRecordingDuration } from '@/core/evaluation';
 import { RECORDING_MAX_SECONDS, VOICE_CONSENT } from '@/core/constants';
 import { useSession } from '@/features/auth/session';
@@ -158,7 +158,12 @@ export function DailyScreen() {
 
   return (
     <Screen testID="screen-daily" footer={footer}>
-      <TopBar onBack={() => router.back()} right={<Button testID="daily-results-link" variant="ghost" label={t('home.results')} onPress={() => router.push('/daily/results')} />} />
+      <TopBar onBack={() => router.back()} right={
+        <PressableScale testID="daily-results-link" accessibilityRole="button" accessibilityLabel={t('home.results')} onPress={() => router.push('/daily/results')} style={styles.link}>
+          <Text variant="callout" color="inkMuted">{t('home.results')}</Text>
+          <ChevronRight size={16} color={c.inkMuted} />
+        </PressableScale>
+      } />
       <Section title={t('daily.title')}>
         <Text variant="display" lang={sentence.language} testID="daily-sentence">{sentence.text}</Text>
         <PressableScale testID="daily-meaning-toggle" accessibilityRole="button" accessibilityLabel={t('daily.meaning')} onPress={() => setOpen((v) => !v)} style={styles.toggle}>
@@ -171,10 +176,7 @@ export function DailyScreen() {
             <Text variant="caption" color="inkMuted">{usage}</Text>
           </Card>
         ) : null}
-        <View style={styles.row}>
-          <IconButton testID="daily-example" icon={Volume2} label={t('daily.example')} onPress={() => speak(sentence.text, sentence.language)} />
-          <Text variant="caption" color="inkMuted">{t('daily.example')}</Text>
-        </View>
+          <Button testID="daily-example" variant="secondary" icon={Volume2} label={t('daily.example')} onPress={() => speak(sentence.text, sentence.language)} />
       </Section>
 
       {!hasVoice ? (
@@ -189,7 +191,7 @@ export function DailyScreen() {
           {phase !== 'recorded' ? (
             <>
               <RecordButton testID="record-button" recording={phase === 'recording'} remaining={left / RECORDING_MAX_SECONDS} remainingSeconds={left} level={0.4} onPress={() => (phase === 'recording' ? void finish() : void begin())} />
-              {phase === 'recording' ? <Text variant="caption" color="inkMuted">{t('daily.recording')}</Text> : null}
+              <Text variant="callout" color="inkMuted">{phase === 'recording' ? t('daily.recording') : t('daily.tapToRecord')}</Text>
               {problem ? (
                 <Text testID="record-problem" variant="callout" color="dangerText" align="center">
                   {problem === 'short' ? t('daily.tooShort') : problem === 'denied' ? t('daily.micDenied') : t('daily.micUnavailable')}
@@ -221,22 +223,24 @@ export function DailyScreen() {
                 <Button testID="record-again" variant="ghost" label={t('daily.rerecord')} onPress={() => { stopPlayback(); setPlaying(false); setTake(null); setPhase('idle'); }} />
               </View>
 
-              <View style={styles.row}>
-                <Text variant="callout" weight={700} style={styles.flex}>{t('daily.visibility')}</Text>
-                <IconButton testID="vis-info" icon={Info} label={t('daily.visInfo')} onPress={() => setInfo(true)} />
-              </View>
-              <SegmentedTabs
-                testID="vis-tabs"
-                value={vis}
-                onChange={setVis}
-                options={[
-                  { value: 'evaluators_only', label: t('daily.vis.evaluators_only') },
-                  { value: 'all_learners', label: t('daily.vis.all_learners') },
-                ]}
-              />
-              <Text variant="caption" color="inkMuted">{t('daily.demoNote')}</Text>
             </View>
           )}
+          <View style={[styles.stack, styles.full]}>
+          <View style={styles.row}>
+            <Text variant="callout" weight={700} style={styles.flex}>{t('daily.visibility')}</Text>
+            <IconButton testID="vis-info" icon={Info} label={t('daily.visInfo')} onPress={() => setInfo(true)} />
+          </View>
+          <SegmentedTabs
+            testID="vis-tabs"
+            value={vis}
+            onChange={setVis}
+            options={[
+              { value: 'evaluators_only', label: t('daily.vis.evaluators_only') },
+              { value: 'all_learners', label: t('daily.vis.all_learners') },
+            ]}
+          />
+          <Text variant="caption" color="inkMuted">{t('daily.demoNote')}</Text>
+          </View>
         </View>
       )}
 
@@ -255,6 +259,7 @@ const styles = StyleSheet.create({
   full: { alignSelf: 'stretch' },
   consent: { gap: space[4] },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space[1], alignSelf: 'flex-start' },
-  recorder: { alignItems: 'center', gap: space[4], alignSelf: 'stretch' },
+  recorder: { alignItems: 'center', gap: space[4], alignSelf: 'stretch', paddingTop: space[8] },
+  link: { flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 44 },
   play: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingHorizontal: space[4], borderRadius: radius.pill, borderWidth: 1 },
 });

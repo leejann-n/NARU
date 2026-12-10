@@ -19,6 +19,7 @@ node_modules/
 .expo/
 dist/
 dist-e2e/
+dist-demo/
 web-build/
 *.tsbuildinfo
 

@@ -39,7 +39,7 @@ export function CommunityTab({ me, status, rev }: { me: Me; status: 'active' | '
       <Section>
         <View style={styles.head}>
           <Text variant="title2" accessibilityRole="header">{t('com.evaluate')}</Text>
-          <Text testID="com-eval-count" variant="callout" color="dangerText" accessibilityLabel={t('badge.count', { n: pool.length })}>{pool.length}</Text>
+          <Text testID="com-eval-count" variant="callout" color="inkMuted" accessibilityLabel={t('badge.count', { n: pool.length })}>{pool.length}</Text>
         </View>
         <Text variant="caption" color="inkMuted">{t('com.evaluate.info')}</Text>
         {pool.length === 0 ? (

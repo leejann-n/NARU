@@ -52,7 +52,8 @@
     "test:integration": "node --import tsx --test --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
     "export:web": "npx expo export --platform web",
     "legal:gen": "node scripts/gen-legal.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "demo": "node scripts/demo.mjs"
   },
   "private": true
 }

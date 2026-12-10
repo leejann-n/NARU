@@ -62,9 +62,7 @@ export function GradientShortcut({ icon: Icon, label, onPress }: { icon: LucideI
       <View style={styles.shortcutCircle}>
         <Icon size={22} strokeWidth={1.75} color={shared.white} />
       </View>
-      <Text variant="micro" color="white">
-        {label}
-      </Text>
+      <View style={styles.shortcutPill}><Text variant="micro" color="white">{label}</Text></View>
     </PressableScale>
   );
 }
@@ -81,6 +79,7 @@ export function GradientPill({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
+  shortcutPill: { backgroundColor: shared.leaguePill, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   root: { overflow: 'hidden', borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   content: { paddingHorizontal: space[5], paddingBottom: space[6], gap: space[3] },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },

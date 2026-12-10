@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { haptics, type HapticKind } from '@/lib/haptics';
@@ -40,10 +40,20 @@ export function PressableScale({ style, haptic = 'light', onPress, onPressIn, on
   );
 }
 
-/** 화면 안 내용이 8px 아래에서 220ms 동안 떠오른다. reduceMotion이면 fade만. */
+let firstPaintDone = false;
+
+/**
+ * 화면 안 내용이 8px 아래에서 220ms 동안 떠오른다. 원칙: (1) 내용은 애니메이션이 끝나지 않아도 항상 보인다 — 시작 불투명도 0.7, 0이 아니다
+ * (2) 앱을 연 뒤 첫 화면은 애니메이션 없이 바로 그린다 (3) reduceMotion이면 없음.
+ */
 export function FadeUp({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
   const reduce = useReducedMotion();
-  const entering = reduce ? undefined : FadeInDown.duration(motion.screenFadeMs).delay(delay).withInitialValues({ transform: [{ translateY: motion.fadeUpPx }], opacity: 0 });
+  const [skip] = useState(() => {
+    const first = !firstPaintDone;
+    firstPaintDone = true;
+    return first;
+  });
+  const entering = reduce || skip ? undefined : FadeInDown.duration(motion.screenFadeMs).delay(delay).withInitialValues({ transform: [{ translateY: motion.fadeUpPx }], opacity: 0.7 });
   return (
     <Animated.View entering={entering} style={style}>
       {children}

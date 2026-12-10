@@ -35,7 +35,7 @@ export default function Login() {
   };
 
   return (
-    <Screen testID="screen-login" contentStyle={styles.body}>
+    <Screen testID="screen-login" scroll={false} contentStyle={styles.body}>
       <TopBar right={<LangToggle />} />
       <View style={styles.brand}>
         <Text variant="display" accessibilityRole="header">
@@ -71,7 +71,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   body: { gap: space[8] },
   brand: { alignItems: 'center', gap: space[1], paddingTop: space[10] },
-  tagline: { marginTop: space[3] },
+  tagline: { marginTop: space[4] },
   actions: { gap: space[3] },
   demo: { alignItems: 'center', gap: space[1] },
   demoBtn: { alignSelf: 'center' },

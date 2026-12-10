@@ -1,7 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { PressableScale, type PressableScaleProps } from './motion';
 import { useTheme } from './theme';
-import { layout, radius } from './tokens';
+import { layout, radius, shared } from './tokens';
 
 export interface CardProps extends ViewProps {
   /** 카드 안쪽 여백: 기본 16, large는 20. */
@@ -18,8 +18,8 @@ export interface CardProps extends ViewProps {
 export function Card({ large, inverted, onPress, style, children, pressProps, accessibilityLabel, ...rest }: CardProps) {
   const { c } = useTheme();
   const base: ViewStyle = {
-    backgroundColor: inverted ? c.ink : c.surface,
-    borderColor: inverted ? c.ink : c.line,
+    backgroundColor: inverted ? shared.darkCard : c.surface,
+    borderColor: inverted ? shared.darkCardLine : c.line,
     padding: large ? layout.cardPadLarge : layout.cardPad,
   };
   if (onPress) {

@@ -32,7 +32,7 @@ test('(8) 첫 녹음 → 음성 동의 → 녹음 → 공개 범위 → 평가 �
   // 몇 초 뒤 데모 원어민의 평가가 도착한다 → "데모" 배지
   await expect(page.getByTestId('eval-item').first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('eval-item').first().getByText('데모', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('rec-status')).toContainText('평균');
+  await expect(page.getByTestId('rec-score')).toContainText('/5');
   await page.getByTestId('eval-helpful').first().click();
   await expect(page.getByTestId('eval-helpful').first()).toBeDisabled();
 });

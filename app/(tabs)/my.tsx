@@ -11,7 +11,6 @@ import { useMe } from '@/features/world/useMe';
 import type { TKey } from '@/i18n';
 import { Accordion } from '@/ui/Accordion';
 import { Badge } from '@/ui/Badge';
-import { Button } from '@/ui/Button';
 import { EmptyState } from '@/ui/EmptyState';
 import { IconButton } from '@/ui/IconButton';
 import { ListRow } from '@/ui/ListRow';
@@ -124,7 +123,6 @@ export default function My() {
           <ListRow testID="my-saved" icon={Bookmark} title={t('my.saved')} chevron onPress={() => router.push('/saved')} last />
         </Accordion>
       </View>
-      <Button variant="ghost" label={t('my.settings')} onPress={() => router.push('/settings')} />
     </Screen>
   );
 }
@@ -136,8 +134,8 @@ function Stat({ icon: Icon, value, label, testID }: { icon: typeof Flame; value:
   const { c } = useTheme();
   return (
     <View testID={testID} accessible accessibilityLabel={`${label} ${value}`} style={[styles.stat, { borderColor: c.line, backgroundColor: c.surface }]}>
-      <Icon size={18} color={c.ink} />
-      <Text variant="title2">{value}</Text>
+      <Icon size={18} color={testID === 'stat-streak' ? c.flame : c.ink} />
+      <Text variant="title1">{value}</Text>
       <Text variant="caption" color="inkMuted">{label}</Text>
     </View>
   );

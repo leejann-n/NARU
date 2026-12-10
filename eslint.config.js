@@ -4,7 +4,7 @@ const KANA_HANGUL = '[가-힣ぁ-ヿ一-鿿]';
 const HEX = '^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$';
 
 module.exports = [
-  { ignores: ['dist/**', 'dist-e2e/**','.expo/**', 'node_modules/**', 'supabase/functions/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['dist/**', 'dist-e2e/**','dist-demo/**','.expo/**', 'node_modules/**', 'supabase/functions/**', 'playwright-report/**', 'test-results/**'] },
   ...expoConfig,
   {
     // 색은 src/ui/tokens.ts에만 둔다.

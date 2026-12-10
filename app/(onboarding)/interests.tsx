@@ -11,7 +11,6 @@ import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
-import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
@@ -51,8 +50,7 @@ export default function ProfileStep2() {
   };
 
   return (
-    <Screen testID="screen-interests" title={t('interests.title')} contentStyle={styles.body} footer={<Button testID="interests-finish" label={t('interests.finish')} fullWidth disabled={!v.ok} loading={busy} onPress={() => void finish()} />}>
-      <TopBar onBack={() => router.back()} />
+    <Screen testID="screen-interests" onBack={() => router.back()} title={t('interests.title')} contentStyle={styles.body} footer={<Button testID="interests-finish" label={t('interests.finish')} fullWidth disabled={!v.ok} loading={busy} onPress={() => void finish()} />}>
       <StepBar step={2} />
       <Text variant="body" color="inkMuted">{t('interests.body')}</Text>
       <View style={styles.chips} testID="interest-chips">

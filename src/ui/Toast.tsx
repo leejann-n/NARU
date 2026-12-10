@@ -62,6 +62,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(Ctx);
 
 const styles = StyleSheet.create({
-  host: { position: 'absolute', left: 0, right: 0, bottom: 124, alignItems: 'center', paddingHorizontal: layout.screenX },
+  host: { position: 'absolute', left: 0, right: 0, bottom: 96, alignItems: 'center', paddingHorizontal: layout.screenX },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingHorizontal: space[5], borderRadius: radius.pill },
 });

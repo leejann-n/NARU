@@ -56,11 +56,11 @@ export function SlangScreen() {
             <Text variant="caption" color="white">{`${t('slang.example')}: ${s.example}`}</Text>
             <Text variant="caption" color="white">{t('slang.count', { n: Math.min(s.count, 3) })}</Text>
             <View style={styles.row}>
-              <Button testID={`slang-save-${s.id}`} variant="secondary" label={s.saved ? t('slang.saved') : t('slang.save')} onPress={() => guard('save', () => saveSlang(me.uid, s.id))} />
+              <Button testID={`slang-save-${s.id}`} variant="inverse" style={{ minHeight: 44 }} label={s.saved ? t('slang.saved') : t('slang.save')} onPress={() => guard('save', () => saveSlang(me.uid, s.id))} />
               {canConfirm ? (
                 <Button
                   testID={`slang-confirm-${s.id}`}
-                  variant="secondary"
+                  variant="inverse" style={{ minHeight: 44 }}
                   label={s.confirmedByMe ? t('slang.confirmed') : t('slang.confirm')}
                   disabled={s.confirmedByMe}
                   onPress={() => guard('answer', () => {

@@ -40,7 +40,7 @@ function Dot({ n, selected, onChange, label, compact }: { n: number; selected: b
       }}
       style={styles.hit}
     >
-      <Animated.View style={[styles.dot, compact && styles.small, { backgroundColor: selected ? c.primaryBg : c.surfaceSunken, borderColor: selected ? c.primaryBg : c.line }, anim]}>
+      <Animated.View style={[styles.dot, compact && styles.small, { backgroundColor: selected ? c.primaryBg : c.surface, borderColor: selected ? c.primaryBg : c.lineStrong }, anim]}>
         <Text variant="callout" color={selected ? 'primaryFg' : 'ink'}>
           {n}
         </Text>
