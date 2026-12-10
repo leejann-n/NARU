@@ -9,12 +9,14 @@
 
 | 무엇 | 파일 |
 |---|---|
-| 왜 · 누구 · 목표/비목표 | `docs/PRD.md` |
+| 최초 요구사항 원문 (수정 금지) | `PRD.md` (원본: `docs/NARU.pdf`) |
+| 원문과 다른 점 · 모호 · 누락 · 개발자 임의 결정 (제출용, 모두 확인 대기) | `DECISION.md` |
+| 개발자 해석 · 보완 노트 (왜 · 누구 · 목표/비목표) | `docs/PRD-dev-notes.md` |
 | 기능 62개 (기획서 51 + 추가 11, ID · 수용 기준 · 확인 방법) | `docs/SPEC.md` |
 | **모든 숫자 · 도메인 규칙** | `docs/RULES.md` → 코드는 `src/core/constants.ts` 한 곳 |
 | 데이터 모델 · RPC · Edge Functions | `docs/DATA_MODEL.md` |
 | 디자인 시스템 | `docs/DESIGN.md` |
-| 설계 결정 (ADR-001~014) | `docs/DECISIONS.md` |
+| 설계 결정 상세 기록 (ADR-001~024) | `docs/DECISIONS.md` |
 | 외부 준비물 (키 · 계정 · 법률 문구) | `docs/OPEN_QUESTIONS.md` |
 | 완성 기준 | `docs/CHECKLIST.md` |
 | 진행 상황 | `docs/PROGRESS.md` |
@@ -92,7 +94,7 @@ tests/unit/ tests/integration/ tests/cases/ e2e/
 
 - 시작 시: `docs/PROGRESS.md` 확인 → 이번 작업의 기능 ID 선언 → 관련 `docs/screens/` 이미지와 `DESIGN.md` 확인.
 - 규칙 기능은 **테스트 먼저** → 실패 확인 → 구현 → 통과.
-- **문서에 없는 세부 사항은 멈추지 말고 결정한다.** 기준: 비목표 · 절대 규칙 > 사용자 안전 > 학습 경험 > 구현 단순함. 결정은 `docs/DECISIONS.md`에 짧은 ADR로 남기고 끝에 보고한다. 단, 절대 규칙을 바꾸는 결정은 먼저 묻는다.
+- **문서에 없는 세부 사항은 멈추지 말고 결정한다.** 기준: 비목표 · 절대 규칙 > 사용자 안전 > 학습 경험 > 구현 단순함. 결정은 `docs/DECISIONS.md`에 짧은 ADR로 남기고, 제출용 루트 `DECISION.md`에도 DEC 항목(확인 대기)으로 추가한 뒤 끝에 보고한다. `PRD.md`(원문)는 수정하지 않는다. 단, 절대 규칙을 바꾸는 결정은 먼저 묻는다.
 - 외부 준비물(`OPEN_QUESTIONS.md` EXT-*)이 없으면 mock · 환경변수 자리 · TODO를 만들고 계속 진행.
 - UI를 만든 뒤에는 Playwright 스크린샷(375×812, 라이트 · 다크 · 일본어)을 찍어 직접 확인하고 다듬는다.
 - 기능 하나 끝날 때마다 `docs/PROGRESS.md` 체크. 커밋 메시지에 기능 ID: `feat(D-03): 공개 범위 선택 후 평가 요청`.

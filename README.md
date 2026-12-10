@@ -114,7 +114,8 @@ supabase/             migrations · functions(Edge) · seed.sql
 legal/                약관 · 개인정보처리방침 초안 (ko/ja)
 tests/                unit · integration · cases(TS · SQL 공용 케이스표)
 e2e/                  Playwright
-docs/                 PRD · SPEC · RULES · DATA_MODEL · DESIGN · DECISIONS · …
+PRD.md  DECISION.md   (루트) 원본 PRD 전사본 · 제출용 의사결정 기록
+docs/                 PRD-dev-notes · SPEC · RULES · DATA_MODEL · DESIGN · DECISIONS · …
 ```
 
 ## 로컬 실행
@@ -159,8 +160,10 @@ echo "/* /index.html 200" > dist/_redirects              # SPA 새로고침 대�
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/PRD.md`](docs/PRD.md) | 왜 · 누구 · 목표 / 비목표 |
+| [`PRD.md`](PRD.md) | **원본 PRD 원문 전사본** (`docs/NARU.pdf` 20쪽, 작성: AX1_김동혁). 개발자가 수정하지 않음 |
+| [`DECISION.md`](DECISION.md) | **제출용 의사결정 기록** — 원문의 모호 · 누락 · 충돌과 개발자 임의 결정 전부, 모두 확인 대기 |
+| [`docs/PRD-dev-notes.md`](docs/PRD-dev-notes.md) | 개발자 해석 · 보완 노트 (원본 PRD가 아님) |
 | [`docs/SPEC.md`](docs/SPEC.md) | 기능 62개 · 수용 기준 |
 | [`docs/RULES.md`](docs/RULES.md) | 모든 숫자 · 도메인 규칙 (코드는 `src/core/constants.ts` 한 곳) |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 설계 결정(ADR) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 상세 기술 기록(ADR-001~024). 제출용은 `DECISION.md` |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · [`docs/DESIGN.md`](docs/DESIGN.md) · [`docs/PROGRESS.md`](docs/PROGRESS.md) | 데이터 모델 · 디자인 시스템 · 진행 상황 |
