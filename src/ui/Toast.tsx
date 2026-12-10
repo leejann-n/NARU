@@ -13,9 +13,14 @@ interface ToastApi {
   show: (message: string, kind?: ToastKind) => void;
   /** 화면이 가리는 하단 영역(하단 CTA 바 · 탭 바) 높이를 알린다. 가장 나중에 등록한 화면이 이긴다. */
   setInset: (id: string, px: number | null) => void;
+  /** 토스트가 떠 있는 동안 true — 화면은 스크롤 끝 여백을 토스트 높이만큼 늘린다. */
+  visible: boolean;
 }
 
-const Ctx = createContext<ToastApi>({ show: () => {}, setInset: () => {} });
+/** 토스트 높이(minHeight 44) + 위아래 간격. */
+export const TOAST_SPACE = 44 + space[3];
+
+const Ctx = createContext<ToastApi>({ show: () => {}, setInset: () => {}, visible: false });
 
 /** Screen이 쓴다: 이 화면의 하단 고정 영역 높이. 토스트는 항상 그 바로 위에 뜬다. */
 export function useToastInset(px: number) {
@@ -52,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
-  const api = useMemo(() => ({ show, setInset }), [show, setInset]);
+  const api = useMemo(() => ({ show, setInset, visible: !!toast }), [show, setInset, toast]);
   const Icon = toast?.kind === 'success' ? CircleCheck : Info;
 
   return (

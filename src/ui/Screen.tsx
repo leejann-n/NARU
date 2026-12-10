@@ -7,7 +7,7 @@ import { IconButton } from './IconButton';
 import { useIsDemo, useIsRestricted } from './demo';
 import { FadeUp } from './motion';
 import { Text } from './Text';
-import { useToastInset } from './Toast';
+import { TOAST_SPACE, useToast, useToastInset } from './Toast';
 import { useTheme } from './theme';
 import { layout, radius, space } from './tokens';
 
@@ -42,6 +42,7 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
   const restricted = useIsRestricted();
   const insets = useSafeAreaInsets();
   const [footerH, setFooterH] = useState(FOOTER_GUESS + insets.bottom);
+  const { visible: toastOn } = useToast();
   useToastInset(footer ? footerH : tabs ? TAB_BAR_HEIGHT + insets.bottom : insets.bottom);
   const header = title || headerRight || onBack ? (
     <View style={styles.header}>
@@ -52,7 +53,7 @@ export function Screen({ footer, onBack, title, headerRight, scroll = true, refr
       {headerRight}
     </View>
   ) : null;
-  const pad = { paddingTop: insets.top + space[3], paddingBottom: footer ? space[6] : (tabs ? space[10] : insets.bottom) + space[8] };
+  const pad = { paddingTop: insets.top + space[3], paddingBottom: (footer ? space[6] : (tabs ? space[10] : insets.bottom) + space[8]) + (toastOn ? TOAST_SPACE : 0) };
   const bar = footer ? (
     <View onLayout={(e) => setFooterH(Math.round(e.nativeEvent.layout.height))} style={[styles.footer, { backgroundColor: c.paper, borderTopColor: c.line, paddingBottom: insets.bottom + space[3] }]}>{footer}</View>
   ) : null;

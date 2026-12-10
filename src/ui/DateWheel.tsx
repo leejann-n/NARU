@@ -24,7 +24,6 @@ interface ColumnProps {
 }
 
 function Column({ items, selected, startAt, onSelect, label, testID }: ColumnProps) {
-  const { c } = useTheme();
   const ref = useRef<ScrollViewInstance>(null);
   const pressedAt = useRef(0);
   const indexOf = (v: number) => Math.max(0, items.findIndex((i) => i.value === v));
@@ -49,8 +48,6 @@ function Column({ items, selected, startAt, onSelect, label, testID }: ColumnPro
 
   return (
     <View style={styles.col}>
-      {/* 가운데 선택 띠: 배경 면 + 위아래 선 (스크롤 뒤에 깔린다) */}
-      <View pointerEvents="none" style={[styles.band, { borderColor: c.lineStrong, backgroundColor: c.surfaceSunken }]} />
       <ScrollView
         ref={ref}
         testID={testID}
@@ -79,7 +76,7 @@ function Column({ items, selected, startAt, onSelect, label, testID }: ColumnPro
                 haptics.selection();
                 onSelect(it.value);
               }}
-              style={[styles.item, on && { backgroundColor: c.surfaceSunken, borderRadius: radius.input }]}
+              style={styles.item}
             >
               <Text variant="callout" color={on ? 'ink' : 'inkMuted'} weight={on ? 800 : 400}>
                 {it.label}
@@ -108,6 +105,7 @@ const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate(
 
 /** 생년월일 휠: 연 · 월 · 일 세 칸. 스크롤해서 멈추거나 항목을 눌러서 고른다. 고르기 전에는 아무 값도 선택돼 있지 않다. */
 export function DateWheel({ year, month, day, onChange, maxYear, minYear, labels, testID }: DateWheelProps) {
+  const { c } = useTheme();
   const years: WheelItem[] = [];
   for (let y = maxYear; y >= minYear; y--) years.push({ value: y, label: labels.year(y) });
   const months: WheelItem[] = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: labels.month(i + 1) }));
@@ -124,6 +122,8 @@ export function DateWheel({ year, month, day, onChange, maxYear, minYear, labels
 
   return (
     <View testID={testID} style={styles.row}>
+      {/* 가운데 선택 띠: 연·월·일 3열에 걸친 하나의 띠 (스크롤 뒤에 깔린다) */}
+      <View pointerEvents="none" style={[styles.band, { borderColor: c.lineStrong, backgroundColor: c.surfaceSunken }]} />
       <Column testID={`${testID}-year`} label={labels.year(0).replace('0', '')} items={years} selected={year} startAt={2000} onSelect={(v) => set({ year: v })} />
       <Column testID={`${testID}-month`} label={labels.month(0).replace('0', '')} items={months} selected={month} startAt={1} onSelect={(v) => set({ month: v })} />
       <Column testID={`${testID}-day`} label={labels.day(0).replace('0', '')} items={days} selected={day} startAt={1} onSelect={(v) => set({ day: v })} />
@@ -132,7 +132,7 @@ export function DateWheel({ year, month, day, onChange, maxYear, minYear, labels
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space[2] },
+  row: { flexDirection: 'row', gap: space[2], position: 'relative' },
   col: { flex: 1, height: ITEM_H * VISIBLE, overflow: 'hidden' },
   item: { height: ITEM_H, alignItems: 'center', justifyContent: 'center' },
   band: { position: 'absolute', left: 0, right: 0, top: ITEM_H * Math.floor(VISIBLE / 2), height: ITEM_H, borderTopWidth: 1, borderBottomWidth: 1, borderRadius: radius.input },
