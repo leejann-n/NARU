@@ -13,7 +13,7 @@ export function WorldWatcher() {
   const toast = useToast();
   const seen = useRef<Set<string> | null>(null);
   const uid = mode === 'user' ? profile?.id : undefined;
-  const cohort = profile?.cohort ?? 'adult';
+  const cohort = profile?.cohort ?? 'minor';
 
   useEffect(() => {
     if (!uid) return;

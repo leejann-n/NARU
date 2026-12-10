@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChevronLeft } from 'lucide-react-native';
 import { Badge } from './Badge';
+import { IconButton } from './IconButton';
 import { useIsDemo } from './demo';
 import { FadeUp } from './motion';
 import { Text } from './Text';
@@ -9,6 +11,8 @@ import { useTheme } from './theme';
 import { layout, space } from './tokens';
 
 export interface ScreenProps {
+  /** 주면 제목 줄 왼쪽에 뒤로가기를 넣는다(한 줄 헤더). */
+  onBack?: () => void;
   /** 큰 제목 (title1) */
   title?: string;
   /** 제목 줄 오른쪽 */
@@ -24,12 +28,13 @@ export interface ScreenProps {
 }
 
 /** 안전 영역 · 스크롤 · 당겨서 새로고침 · 큰 제목. 좌우 여백 20, 섹션 간격 32. 내용은 fade-up 8px. */
-export function Screen({ title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
+export function Screen({ onBack, title, headerRight, scroll = true, refreshing, onRefresh, tabs, children, contentStyle, testID }: ScreenProps) {
   const { c, t } = useTheme();
   const demo = useIsDemo();
   const insets = useSafeAreaInsets();
-  const header = title || headerRight ? (
+  const header = title || headerRight || onBack ? (
     <View style={styles.header}>
+      {onBack ? <IconButton icon={ChevronLeft} label={t('common.back')} onPress={onBack} testID="topbar-back" style={styles.back} /> : null}
       <Text variant="title1" accessibilityRole="header" style={styles.title}>
         {title ?? ''}
       </Text>
@@ -88,6 +93,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: layout.screenX, gap: layout.section },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   title: { flex: 1 },
+  back: { marginLeft: -space[3] },
   section: { gap: space[3] },
   // 본문 gap(32)을 줄여 배지를 제목 가까이에 붙인다.
   demo: { marginBottom: space[2] - layout.section },

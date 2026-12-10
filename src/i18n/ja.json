@@ -361,7 +361,7 @@
   "daily.rerecord": "録り直す",
   "daily.visibility": "公開範囲",
   "daily.vis.evaluators_only": "評価者のみ",
-  "daily.vis.all_learners": "すべての学習者に公開",
+  "daily.vis.all_learners": "すべての学習者",
   "daily.visInfo": "公開範囲の説明",
   "daily.visInfo1": "評価者のみ：評価してくれるネイティブだけが聞きます。",
   "daily.visInfo2": "すべての学習者に公開：同じ言語を学ぶ学習者も聞けます。",
@@ -409,5 +409,6 @@
   "eval.listen": "聞く",
   "eval.rewardNote": "評価するとトークン+5がもらえます。",
   "home.results": "録音の結果",
-  "home.resultsEval": "評価しに行く"
+  "home.resultsEval": "評価しに行く",
+  "eval.scaleHint": "1点 低い · 5点 高い"
 }

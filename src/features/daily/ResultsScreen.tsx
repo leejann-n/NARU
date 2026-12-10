@@ -18,7 +18,6 @@ import { ScoreBars } from '@/ui/ScoreBars';
 import { Sheet } from '@/ui/Sheet';
 import { Skeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
-import { TopBar } from '@/ui/TopBar';
 import { useToast } from '@/ui/Toast';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
@@ -106,8 +105,7 @@ export function ResultsScreen() {
   })();
 
   return (
-    <Screen testID="screen-results" title={t('results.title')}>
-      <TopBar onBack={() => router.back()} />
+    <Screen testID="screen-results" onBack={() => router.back()} title={t('results.title')}>
       {body}
       <Sheet visible={!!del} onClose={() => setDel(null)} title={t('results.deleteTitle')} testID="delete-sheet">
         <Text variant="body" color="inkMuted">{t('results.deleteBody')}</Text>

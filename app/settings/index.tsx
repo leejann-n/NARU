@@ -13,7 +13,6 @@ import { ListRow } from '@/ui/ListRow';
 import { Screen, Section } from '@/ui/Screen';
 import { SegmentedTabs } from '@/ui/SegmentedTabs';
 import { Text } from '@/ui/Text';
-import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 import type { ThemeMode, UiLocale } from '@/ui/tokens';
 import { space } from '@/ui/tokens';
@@ -28,8 +27,7 @@ export default function Settings() {
   const isUser = sessionMode === 'user';
 
   return (
-    <Screen testID="screen-settings" title={t('settings.title')} contentStyle={styles.body}>
-      <TopBar onBack={() => router.back()} />
+    <Screen testID="screen-settings" onBack={() => router.back()} title={t('settings.title')} contentStyle={styles.body}>
 
       <Section title={t('settings.display')}>
         <Text variant="callout" weight={700}>{t('theme.title')}</Text>
@@ -71,7 +69,7 @@ export default function Settings() {
               accessibilityLabel={t('settings.hideLeague')}
               value={profile?.hide_from_league ?? false}
               onValueChange={(v) => void save({ hide_from_league: v })}
-              trackColor={{ false: c.lineStrong, true: c.success }}
+              trackColor={{ false: c.inkMuted, true: c.success }}
               thumbColor={c.paper}
             />
           </View>

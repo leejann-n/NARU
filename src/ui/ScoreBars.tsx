@@ -11,8 +11,9 @@ export interface ScoreBarItem {
   score: number;
 }
 
-function Bar({ item, max }: { item: ScoreBarItem; max: number }) {
+function Bar({ item: raw, max }: { item: ScoreBarItem; max: number }) {
   const { c, t } = useTheme();
+  const item = { ...raw, score: Math.max(0, Math.min(max, raw.score)) };
   const reduce = useReducedMotion();
   const w = useSharedValue(0);
   useEffect(() => {

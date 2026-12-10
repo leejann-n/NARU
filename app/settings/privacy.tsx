@@ -120,7 +120,7 @@ export default function Privacy() {
                 disabled={busy}
                 value={!!active('marketing')}
                 onValueChange={(v) => void setMarketing(v)}
-                trackColor={{ false: c.lineStrong, true: c.success }}
+                trackColor={{ false: c.inkMuted, true: c.success }}
                 thumbColor={c.paper}
               />
             </View>

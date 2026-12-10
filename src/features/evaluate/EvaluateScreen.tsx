@@ -19,7 +19,6 @@ import { ScoreSelector } from '@/ui/ScoreSelector';
 import { Skeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { TopBar } from '@/ui/TopBar';
 import { useToast } from '@/ui/Toast';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
@@ -40,10 +39,10 @@ export function EvaluateScreen() {
   const [showNeed, setShowNeed] = useState(false);
 
   if (!me.ready || !me.profile) {
-    return <Screen testID="screen-evaluate"><TopBar onBack={() => router.back()} /><View style={styles.stack}><Skeleton height={160} /><Skeleton height={200} /></View></Screen>;
+    return <Screen testID="screen-evaluate"><View style={styles.stack}><Skeleton height={160} /><Skeleton height={200} /></View></Screen>;
   }
   const profile = me.profile;
-  const ev: Evaluator = { id: me.uid, nativeLanguage: profile.native_language, cohort: profile.cohort ?? 'adult', status: profile.status };
+  const ev: Evaluator = { id: me.uid, nativeLanguage: profile.native_language, cohort: profile.cohort ?? 'minor', status: profile.status };
   const pool = evaluationPool(me.uid, ev, (lang) => todaySentence(lang).text, me.rev);
   const item = pool[0];
 
@@ -59,7 +58,6 @@ export function EvaluateScreen() {
   if (sent) {
     return (
       <Screen testID="screen-evaluate">
-        <TopBar onBack={() => router.back()} />
         <View testID="eval-sent" style={styles.sent}>
           <Check size={40} color={c.success} strokeWidth={3} />
           <Text variant="title1" align="center">{t('eval.done')}</Text>
@@ -70,8 +68,7 @@ export function EvaluateScreen() {
   }
   if (!item) {
     return (
-      <Screen testID="screen-evaluate" title={t('eval.title')}>
-        <TopBar onBack={() => router.back()} />
+      <Screen testID="screen-evaluate" title={t('eval.title')} onBack={() => router.back()}>
         <EmptyState testID="eval-empty" title={t('eval.empty')} body={t('eval.emptyBody')} />
       </Screen>
     );
@@ -79,8 +76,7 @@ export function EvaluateScreen() {
   const complete = EVAL_CRITERIA.every((k) => scores[k] !== undefined);
 
   return (
-    <Screen testID="screen-evaluate" title={t('eval.title')}>
-      <TopBar onBack={() => router.back()} />
+    <Screen testID="screen-evaluate" title={t('eval.title')} onBack={() => router.back()}>
       <Card large testID="eval-card">
         <View style={styles.row}>
           <Badge kind="flag" label={item.person.country === 'kr' ? 'KR' : 'JP'} />
@@ -92,6 +88,7 @@ export function EvaluateScreen() {
         <Text variant="caption" color="inkMuted">{t('eval.demoNote')}</Text>
       </Card>
 
+      <Text variant="caption" color="inkMuted">{t('eval.scaleHint')}</Text>
       {EVAL_CRITERIA.map((k) => (
         <View key={k} style={styles.stack}>
           <Text variant="callout" weight={700}>{t(`crit.${k}` as TKey)}</Text>

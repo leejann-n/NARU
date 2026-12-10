@@ -361,7 +361,7 @@
   "daily.rerecord": "다시 녹음",
   "daily.visibility": "공개 범위",
   "daily.vis.evaluators_only": "평가자에게만",
-  "daily.vis.all_learners": "모든 학습자에게 공개",
+  "daily.vis.all_learners": "모든 학습자",
   "daily.visInfo": "공개 범위 설명",
   "daily.visInfo1": "평가자에게만: 평가해 주는 원어민만 들어요.",
   "daily.visInfo2": "모든 학습자에게 공개: 같은 언어를 배우는 학습자도 들을 수 있어요.",
@@ -409,5 +409,6 @@
   "eval.listen": "듣기",
   "eval.rewardNote": "평가하면 토큰 +5를 받아요.",
   "home.results": "내 녹음 결과",
-  "home.resultsEval": "평가하러 가기"
+  "home.resultsEval": "평가하러 가기",
+  "eval.scaleHint": "1점 낮음 · 5점 높음"
 }

@@ -8,7 +8,7 @@ async function recordAndSubmit(page: Page, visibility?: 'all') {
   await page.waitForTimeout(1500);
   await page.getByTestId('record-button').click();
   await expect(page.getByTestId('record-play')).toBeVisible();
-  if (visibility === 'all') await page.getByRole('tab', { name: '모든 학습자에게 공개' }).click();
+  if (visibility === 'all') await page.getByRole('tab', { name: '모든 학습자' }).click();
   await page.getByTestId('record-submit').click();
   await expect(page.getByTestId('screen-results')).toBeVisible();
 }
@@ -27,7 +27,7 @@ test('(8) 첫 녹음 → 음성 동의 → 녹음 → 공개 범위 → 평가 �
   await recordAndSubmit(page, 'all');
   await expect(page.getByText('원어민에게 보냈어요')).toBeVisible();
   await page.getByTestId('rec-toggle').click();
-  await expect(page.getByTestId('rec-visibility')).toContainText('모든 학습자에게 공개');
+  await expect(page.getByTestId('rec-visibility')).toContainText('모든 학습자');
   await expect(page.getByTestId('rec-status')).toContainText('평가 대기 중');
   // 몇 초 뒤 데모 원어민의 평가가 도착한다 → "데모" 배지
   await expect(page.getByTestId('eval-item').first()).toBeVisible({ timeout: 20_000 });

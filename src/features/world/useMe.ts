@@ -21,5 +21,5 @@ export function todayMission(): SeedMission {
 
 /** 같은 연령 그룹의 모국어가 다른 사람들 (미성년 ↔ 성인은 섞이지 않는다 — canInteract). */
 export function peopleFor(cohort: 'minor' | 'adult' | undefined, native: 'ko' | 'ja'): SeedPerson[] {
-  return PEOPLE.filter((p) => p.cohort === (cohort ?? 'adult') && p.native !== native);
+  return PEOPLE.filter((p) => p.cohort === (cohort ?? 'minor') && p.native !== native);
 }

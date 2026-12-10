@@ -91,8 +91,11 @@ export function DailyScreen() {
     setPhase('recorded');
   };
 
+  const stillConsented = async () => (await api.listConsents()).some((x) => x.kind === VOICE_CONSENT && x.withdrawn_at === null);
+
   const begin = async () => {
     setProblem(null);
+    if (!(await stillConsented())) return consents.reload();
     const mic = await requestMic();
     if (mic !== 'ok') {
       setProblem(mic === 'denied' ? 'denied' : 'unavailable');
@@ -120,7 +123,8 @@ export function DailyScreen() {
     guard('record', async () => {
       setBusy(true);
       try {
-        const rec = submitRecording(me.uid, profile.cohort ?? 'adult', { sentence: sentence.text, language: sentence.language, visibility: vis, seconds: take.seconds });
+        if (!(await stillConsented())) return void consents.reload();
+        const rec = submitRecording(me.uid, profile.cohort ?? 'minor', { sentence: sentence.text, language: sentence.language, visibility: vis, seconds: take.seconds });
         setAudio(rec.id, take.uri);
         haptics.success();
         toast.show(t('daily.sent'), 'success');
@@ -155,7 +159,7 @@ export function DailyScreen() {
       </Section>
 
       {!hasVoice ? (
-        <Card large testID="voice-consent">
+        <Card large testID="voice-consent" style={styles.consent}>
           <Text variant="title2" accessibilityRole="header">{t('voice.title')}</Text>
           {(['voice.l1', 'voice.l2', 'voice.l3', 'voice.l4'] as const).map((k) => (
             <Text key={k} variant="body" color="inkMuted">{`• ${t(k)}`}</Text>
@@ -243,6 +247,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   flex: { flex: 1 },
   full: { alignSelf: 'stretch' },
+  consent: { gap: space[4] },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space[1], alignSelf: 'flex-start' },
   recorder: { alignItems: 'center', gap: space[4], alignSelf: 'stretch' },
   play: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingHorizontal: space[4], borderRadius: radius.pill, borderWidth: 1 },

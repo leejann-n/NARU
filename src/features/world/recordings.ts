@@ -9,6 +9,11 @@ const audio = new Map<string, string>();
 /** 녹음 파일은 이 탭 메모리에만 둔다(서버에 올리지 않는 데모). 새로고침하면 다시 들을 수 없다. */
 export const setAudio = (id: string, uri: string) => void audio.set(id, uri);
 export const getAudio = (id: string) => audio.get(id);
+function dropAudio(id: string) {
+  const uri = audio.get(id);
+  if (uri && typeof URL !== 'undefined' && uri.startsWith('blob:')) URL.revokeObjectURL(uri);
+  audio.delete(id);
+}
 
 const rid = () => `r-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -24,7 +29,7 @@ const COMMENTS: Record<'ko' | 'ja', { good: string[]; improve: string[] }> = {
   },
 };
 
-const pick = <T,>(arr: T[], seed: number): T => arr[Math.abs(seed) % arr.length]!;
+const pick = <T,>(arr: T[], seed: number): T => arr[Math.floor(Math.abs(seed)) % arr.length]!;
 
 /** 내 학습 언어에 맞는 원어민(=그 언어가 모국어)이고 같은 연령 그룹인 데모 사람들. */
 export function evaluatorsFor(language: 'ko' | 'ja', cohort: 'minor' | 'adult'): SeedPerson[] {
@@ -59,7 +64,10 @@ export function submitRecording(
 export function deleteRecording(uid: string, id: string): void {
   const w = getWorld();
   const r = w.recordings.find((x) => x.id === id && x.ownerId === uid);
-  if (r) r.deleted = true;
+  if (r) {
+    r.deleted = true;
+    dropAudio(r.id);
+  }
   w.recordings = w.recordings.filter((x) => !x.deleted);
   touchWorld();
 }
@@ -67,6 +75,7 @@ export function deleteRecording(uid: string, id: string): void {
 /** 음성 동의를 철회하면 내 녹음을 모두 지운다 (P06 이월 · 음성 삭제). */
 export function deleteAllRecordings(uid: string): void {
   const w = getWorld();
+  for (const r of w.recordings) if (r.ownerId === uid) dropAudio(r.id);
   w.recordings = w.recordings.filter((r) => r.ownerId !== uid);
   touchWorld();
 }
@@ -75,7 +84,7 @@ function demoEvaluation(rec: Recording, cohort: 'minor' | 'adult', i: number): E
   const who = evaluatorsFor(rec.language, cohort).filter((p) => !rec.evaluations.some((e) => e.evaluatorId === p.id));
   const p = who[i % Math.max(1, who.length)];
   if (!p) return null;
-  const seed = rec.id.length * 7 + i * 3 + rec.seconds;
+  const seed = rec.id.length * 7 + i * 3 + Math.floor(rec.seconds);
   const mk = (off: number): number => 3 + ((Math.abs(seed) + off) % 3);   // 3 ~ 5
   const scores: Scores = { pronunciation: mk(0), intonation: mk(1), speed: mk(2), naturalness: mk(3) };
   return {

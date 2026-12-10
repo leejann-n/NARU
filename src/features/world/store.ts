@@ -265,4 +265,4 @@ export function touchWorld(): void {
 }
 
 // 개발 · E2E: 브라우저 콘솔에서 상태를 만들 수 있게 노출(모의 서버 빌드에서만 이 파일이 들어간다).
-(globalThis as { __naruWorld?: unknown }).__naruWorld = { completeDaily, completeMission, notify, markRead, homeSummary, listNotifications, userState };
+if (process.env.EXPO_PUBLIC_NARU_MOCK === '1') (globalThis as { __naruWorld?: unknown }).__naruWorld = { completeDaily, completeMission, notify, markRead, homeSummary, listNotifications, userState };

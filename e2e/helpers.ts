@@ -41,7 +41,7 @@ export async function seedReadyUser(page: Page, opts: { legalVersionBump?: Recor
     profiles: {
       u1: {
         id: 'u1', nickname: 'ReadyUser', country: 'kr', native_language: 'ko', learning_language: 'ja', level: 'beginner', interests: ['travel', 'food', 'music'], can_teach: [],
-        ui_language: 'ko', theme: 'system', hide_from_league: false, status: 'active', suspended_until: null, birth_date: '1995-05-05', gender: 'undisclosed',
+        ui_language: 'ko', theme: 'system', hide_from_league: false, status: 'active', suspended_until: null, birth_date: '1995-05-05', gender: 'undisclosed', cohort: 'adult',
       },
     },
     consents: { u1: REQUIRED.map((kind) => ({ kind, version: opts.consentVersion ?? 1, granted_at: '2026-12-01T00:00:00Z', withdrawn_at: null })) },

@@ -12,7 +12,6 @@ import { ErrorState } from '@/ui/ErrorState';
 import { Screen } from '@/ui/Screen';
 import { Skeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
-import { TopBar } from '@/ui/TopBar';
 import { Button } from '@/ui/Button';
 import { useTheme } from '@/ui/theme';
 import { icon, radius, space } from '@/ui/tokens';
@@ -56,7 +55,7 @@ export default function Notifications() {
     const unread = list.some((n) => !n.readAt);
     return (
       <View style={styles.stack} testID="notif-list">
-        {unread ? <Button testID="notif-mark-all" variant="secondary" label={t('notif.markAll')} onPress={() => markRead(me.uid)} /> : null}
+        {unread ? <Button testID="notif-mark-all" variant="ghost" label={t('notif.markAll')} onPress={() => markRead(me.uid)} /> : null}
         {list.map((n) => {
           const Icon = ICONS[n.kind];
           const text = t(`notif.${n.kind}` as TKey, n.params);
@@ -76,7 +75,7 @@ export default function Notifications() {
                 <Text variant="callout" weight={n.readAt ? 500 : 700}>{text}</Text>
                 <Text variant="caption" color="inkMuted">{relativeTime(n.createdAt, t)}</Text>
               </View>
-              {n.readAt ? null : <View testID="unread-dot" style={[styles.dot, { backgroundColor: c.danger }]} />}
+              {n.readAt ? null : <View testID="unread-dot" style={[styles.dot, { backgroundColor: c.ink }]} />}
             </PressableScale>
           );
         })}
@@ -85,8 +84,7 @@ export default function Notifications() {
   })();
 
   return (
-    <Screen testID="screen-notifications" title={t('screen.notifications.title')}>
-      <TopBar onBack={() => router.back()} />
+    <Screen testID="screen-notifications" onBack={() => router.back()} title={t('screen.notifications.title')}>
       {body}
     </Screen>
   );

@@ -26,7 +26,7 @@ export function Button({ label, onPress, variant = 'primary', fullWidth, loading
   const full = fullWidth ?? variant === 'primary';
   const inactive = disabled || loading;
   const bg = variant === 'primary' ? c.primaryBg : 'transparent';
-  const border = variant === 'secondary' ? c.lineStrong : variant === 'danger' ? c.danger : 'transparent';
+  const border = variant === 'secondary' ? c.lineStrong : variant === 'danger' && full ? c.danger : 'transparent';
   const fg = variant === 'primary' ? c.primaryFg : variant === 'danger' ? c.dangerText : c.ink;
   const textColor = variant === 'primary' ? 'primaryFg' : variant === 'danger' ? 'dangerText' : 'ink';
   return (
