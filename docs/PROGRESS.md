@@ -1,5 +1,13 @@
 # NARU — 진행 상황
 
+## 최종 상태 요약 (2026-12-10 제출 전 점검)
+
+- **완료 기능**: 62개 중 58개 (H · A · L · D · R · X · G · S 전부). 미완료는 품질 항목 Q-01~04.
+- **테스트**: Unit 300 + Integration 199 = 499 통과 · E2E 43 통과 / 12 건너뜀(`SHOTS=1`일 때만 도는 스크린샷 전용, 워커 1개).
+- **완료 명령 5개**: typecheck · lint · test · export:web · e2e 모두 통과.
+- **배포 주소**: https://naruuu.netlify.app (모의 서버 모드 웹 데모, `EXPO_PUBLIC_NARU_MOCK=1` 빌드 + `_redirects`).
+- **이월 항목**: 실서버(supabaseApi) 화면 연결 · 실제 소셜 로그인(Google · Apple) · 실제 Claude API(Edge Function은 작성됨, 키 없으면 503) · EAS 앱 빌드 · eas.json · purge-demo.sql · Edge Function 3개 deno 실행 확인 · database.types.ts 재생성 · 전체 화면 3사이즈 디자인 검수(8.5 미달 화면 남음) · CHECKLIST 경로 채우기 · Q-01~04.
+
 ## ⏱ 6시간 모드 (2026-12-10 09:30 시작 · P12까지 합계 6시간 · 이전 6시간 모드 지시는 이것으로 대체)
 
 - **최종 결과물**: 웹 데모. 모의 서버 모드(`EXPO_PUBLIC_NARU_MOCK=1`)로 빌드해 올린다. 서버 코드(RPC·RLS)·테스트는 유지, 완료 명령 5개는 계속 통과.
