@@ -3,6 +3,7 @@
 import type { Language } from '@/core/types';
 import { getItem, setItem } from '@/lib/storage';
 import { LEGAL_DOCS } from '@/features/consent/legalDocs';
+import { ageBandOf } from '@/core/answers';
 import { cohortOf } from '@/core/cohort';
 import { DEMO_ACCOUNTS } from '@/features/world/seed';
 import { loadWorld, resetWorld } from '@/features/world/store';
@@ -170,7 +171,7 @@ export const mockApi: AppApi = {
     if (!p) return null;
     const { birth_date: _b, gender: _g, ...pub } = p;   // 생년월일 · 성별은 응답에 없다 (A-03)
     void _b; void _g;
-    return { ...pub, cohort: pub.cohort ?? cohortOf(p.birth_date, new Date()) };   // 구 저장본에는 cohort가 없다 → 생년월일로 계산
+    return { ...pub, cohort: pub.cohort ?? cohortOf(p.birth_date, new Date()), age_band: ageBandOf(p.birth_date, new Date()) };   // 구 저장본에는 cohort가 없다 → 생년월일로 계산
   },
   async isNicknameTaken(nickname) {
     log('is_nickname_taken');

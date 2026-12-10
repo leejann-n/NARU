@@ -1,5 +1,5 @@
-import { Placeholder } from '@/ui/Placeholder';
+import { LearnScreen } from '@/features/learn/LearnScreen';
 
-export default function Screen() {
-  return <Placeholder titleKey="screen.learn.title" tabs />;
+export default function Learn() {
+  return <LearnScreen />;
 }

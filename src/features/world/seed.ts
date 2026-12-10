@@ -38,26 +38,6 @@ export const SENTENCES: Record<Language, SeedSentence[]> = {
   ],
 };
 
-export interface SeedMission {
-  id: string;
-  category: string;
-  situation_ko: string;
-  situation_ja: string;
-}
-
-export const MISSIONS: SeedMission[] = [
-  { id: 'm-cafe', category: 'cafe', situation_ko: '카페에서 음료 주문하기', situation_ja: 'カフェでドリンクを注文する' },
-  { id: 'm-direction', category: 'travel', situation_ko: '길을 물어보기', situation_ja: '道をたずねる' },
-  { id: 'm-intro', category: 'meeting', situation_ko: '처음 만난 사람에게 자기소개하기', situation_ja: '初めて会う人に自己紹介する' },
-  { id: 'm-shop', category: 'shopping', situation_ko: '옷 가게에서 사이즈 묻기', situation_ja: '服屋でサイズをたずねる' },
-  { id: 'm-restaurant', category: 'food', situation_ko: '식당에서 추천 메뉴 묻기', situation_ja: 'レストランでおすすめを聞く' },
-  { id: 'm-hobby', category: 'talk', situation_ko: '취미에 대해 이야기하기', situation_ja: '趣味について話す' },
-  { id: 'm-hotel', category: 'travel', situation_ko: '숙소 체크인하기', situation_ja: 'ホテルでチェックインする' },
-  { id: 'm-transit', category: 'travel', situation_ko: '지하철 환승 물어보기', situation_ja: '電車の乗り換えをたずねる' },
-  { id: 'm-weather', category: 'talk', situation_ko: '날씨로 가볍게 말 걸기', situation_ja: '天気の話で気軽に話しかける' },
-  { id: 'm-thanks', category: 'talk', situation_ko: '도움에 감사 전하기', situation_ja: '助けてもらったお礼を伝える' },
-];
-
 export interface SeedSlang {
   id: string;
   language: Language;
@@ -65,15 +45,21 @@ export interface SeedSlang {
   meaning_ko: string;
   meaning_ja: string;
   example: string;
+  /** 뜻을 AI가 초안으로 만들었는가 (원어민 3명이 확인하면 해제) */
+  aiDraft: boolean;
+  /** 시드 시점의 원어민 확인 수 */
+  confirms: number;
 }
 
 export const SLANG: SeedSlang[] = [
-  { id: 's1', language: 'ja', term: 'エモい', meaning_ko: '감성적이고 뭉클한 느낌', meaning_ja: '心にじんとくる感じ', example: 'この曲、めっちゃエモい。' },
-  { id: 's2', language: 'ja', term: '推し', meaning_ko: '내가 응원하는 최애', meaning_ja: '応援している人やもの', example: '私の推しは今日も尊い。' },
-  { id: 's3', language: 'ja', term: 'ガチ', meaning_ko: '진심, 진짜', meaning_ja: '本気', example: 'ガチで間に合わないかも。' },
-  { id: 's4', language: 'ko', term: '갓생', meaning_ko: '부지런하고 알찬 삶', meaning_ja: '充実していて規則正しい生活', example: '이번 달은 갓생 살아 볼래.' },
-  { id: 's5', language: 'ko', term: '최애', meaning_ko: '가장 좋아하는 것', meaning_ja: '一番好きなもの・人', example: '내 최애 카페야.' },
-  { id: 's6', language: 'ko', term: '맛집', meaning_ko: '맛있는 가게', meaning_ja: 'おいしいお店', example: '여기 진짜 맛집이야.' },
+  { id: 's1', language: 'ja', term: 'エモい', meaning_ko: '감성적이고 뭉클한 느낌', meaning_ja: '心にじんとくる感じ', example: 'この曲、めっちゃエモい。', aiDraft: false, confirms: 3 },
+  { id: 's2', language: 'ja', term: '推し', meaning_ko: '내가 응원하는 최애', meaning_ja: '応援している人やもの', example: '私の推しは今日も尊い。', aiDraft: true, confirms: 2 },
+  { id: 's3', language: 'ja', term: 'ガチ', meaning_ko: '진심, 진짜', meaning_ja: '本気', example: 'ガチで間に合わないかも。', aiDraft: false, confirms: 3 },
+  { id: 's4', language: 'ko', term: '갓생', meaning_ko: '부지런하고 알찬 삶', meaning_ja: '充実していて規則正しい生活', example: '이번 달은 갓생 살아 볼래.', aiDraft: false, confirms: 3 },
+  { id: 's5', language: 'ko', term: '최애', meaning_ko: '가장 좋아하는 것', meaning_ja: '一番好きなもの・人', example: '내 최애 카페야.', aiDraft: true, confirms: 1 },
+  { id: 's7', language: 'ja', term: '沼る', meaning_ko: '깊이 빠져서 헤어나오지 못하다', meaning_ja: '深くハマって抜け出せなくなる', example: 'このゲームにすっかり沼ってる。', aiDraft: true, confirms: 0 },
+  { id: 's8', language: 'ko', term: '존맛', meaning_ko: '엄청나게 맛있다', meaning_ja: 'ものすごくおいしい', example: '이 집 떡볶이 존맛이야.', aiDraft: true, confirms: 2 },
+  { id: 's6', language: 'ko', term: '맛집', meaning_ko: '맛있는 가게', meaning_ja: 'おいしいお店', example: '여기 진짜 맛집이야.', aiDraft: false, confirms: 3 },
 ];
 
 export interface SeedPerson {

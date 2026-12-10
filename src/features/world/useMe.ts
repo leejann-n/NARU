@@ -1,5 +1,6 @@
 import { useSession } from '@/features/auth/session';
-import { MISSIONS, PEOPLE, SENTENCES, type SeedMission, type SeedPerson, type SeedSentence } from './seed';
+import { MISSION_SEEDS, type MissionSeed } from './missionsSeed';
+import { PEOPLE, SENTENCES, type SeedPerson, type SeedSentence } from './seed';
 import { dayNumber } from './format';
 import { useWorld } from './useWorld';
 
@@ -15,8 +16,9 @@ export function todaySentence(learning: 'ko' | 'ja'): SeedSentence {
   return list[dayNumber() % list.length]!;
 }
 
-export function todayMission(): SeedMission {
-  return MISSIONS[dayNumber() % MISSIONS.length]!;
+export function todayMission(cohort: 'minor' | 'adult' = 'minor'): MissionSeed {
+  const list = MISSION_SEEDS.filter((m) => !(m.adultOnly && cohort === 'minor'));
+  return list[dayNumber() % list.length]!;
 }
 
 /** 같은 연령 그룹의 모국어가 다른 사람들 (미성년 ↔ 성인은 섞이지 않는다 — canInteract). */

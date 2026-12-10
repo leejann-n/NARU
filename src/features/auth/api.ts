@@ -38,6 +38,8 @@ export interface MyProfile {
   suspended_until: string | null;
   /** 본인에게만 오는 계산된 연령 그룹 (생년월일은 오지 않는다) */
   cohort?: 'minor' | 'adult';
+  /** 본인 연령대(10대 · 20대 · 30대 · 40대 이상) — 생년월일 자체는 오지 않는다 */
+  age_band?: 'teens' | '20s' | '30s' | '40plus';
 }
 
 export interface ConsentItem {

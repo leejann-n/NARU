@@ -27,6 +27,20 @@ export interface UserState {
   missionDone: string[];
   rewarded: string[];
   notifs: Notif[];
+  learn?: LearnState;
+}
+
+export interface LearnState {
+  /** 완료한 미션 id → 방식 */
+  done: Record<string, 'write' | 'speak'>;
+  /** 직접 쓴 답변 */
+  written: Record<string, string>;
+  bookmarks: string[];
+  slangSaved: string[];
+  slangConfirmed: string[];
+  /** 원어민으로서 쓴 답변 id (미션 id) */
+  nativeAnswered: string[];
+  thanked: string[];
 }
 
 export type Scores = Record<'pronunciation' | 'intonation' | 'speed' | 'naturalness', number>;
@@ -270,3 +284,12 @@ export function touchWorld(): void {
 
 // 개발 · E2E: 브라우저 콘솔에서 상태를 만들 수 있게 노출(모의 서버 빌드에서만 이 파일이 들어간다).
 if (process.env.EXPO_PUBLIC_NARU_MOCK === '1') (globalThis as { __naruWorld?: unknown }).__naruWorld = { completeDaily, completeMission, notify, markRead, homeSummary, listNotifications, userState };
+
+export function learnState(uid: string): LearnState {
+  const u = userState(uid);
+  u.learn ??= { done: {}, written: {}, bookmarks: [], slangSaved: [], slangConfirmed: [], nativeAnswered: [], thanked: [] };
+  return u.learn;
+}
+export function mutateLearn(uid: string, fn: (l: LearnState) => void): void {
+  mutate(uid, () => fn(learnState(uid)));
+}

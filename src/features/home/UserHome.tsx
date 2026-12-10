@@ -56,7 +56,7 @@ export function UserHome() {
   const profile = me.profile;
   const learning = profile.learning_language;
   const sentence = todaySentence(learning);
-  const mission = todayMission();
+  const mission = todayMission(profile.cohort ?? 'minor');
   const meaning = locale === 'ja' ? sentence.meaning_ja || sentence.meaning_ko : sentence.meaning_ko || sentence.meaning_ja;
   const usage = locale === 'ja' ? sentence.usage_ja || sentence.usage_ko : sentence.usage_ko || sentence.usage_ja;
   const missionTitle = locale === 'ja' ? mission.situation_ja : mission.situation_ko;

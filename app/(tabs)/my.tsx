@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Settings } from 'lucide-react-native';
+import { Bookmark, Settings } from 'lucide-react-native';
 import { useSession } from '@/features/auth/session';
 import { EmptyState } from '@/ui/EmptyState';
 import { ListRow } from '@/ui/ListRow';
@@ -20,6 +20,7 @@ export default function My() {
         </Text>
       ) : null}
       <Section>
+        <ListRow testID="my-saved" icon={Bookmark} title={t('my.saved')} chevron onPress={() => router.push('/saved')} />
         <ListRow testID="my-settings" icon={Settings} title={t('my.settings')} chevron onPress={() => router.push('/settings')} last />
       </Section>
       <EmptyState title={t('screen.my.title')} body={t('placeholder.body')} />
